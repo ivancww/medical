@@ -96,7 +96,7 @@ jobs:
       - name: Assemble Medical site
         run: |
           mkdir -p _site
-          cp index.html app.js medical-admin-auth.js medical-firebase-bootstrap.js medical-firebase.js medical-official-sync.js medical-firebase-module.js ava-admin-connector.mjs claim-engine.js styles.css ready-product.css product-data.js app-build.js release-version.json manifest.json sw.js _site/
+          cp index.html recruit-return.js app.js medical-admin-auth.js medical-firebase-bootstrap.js medical-firebase.js medical-official-sync.js medical-firebase-module.js ava-admin-connector.mjs claim-engine.js styles.css ready-product.css product-data.js app-build.js release-version.json manifest.json sw.js _site/
           python3 - <<'PY'
           import json
           import os

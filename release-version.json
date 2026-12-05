@@ -1,5 +1,5 @@
 {
-  "appVersion": "v1.2.13",
+  "appVersion": "v1.2.14",
   "releaseType": "patch",
-  "scope": "R05 input focus and live claim illustration without keyboard dismissal"
+  "scope": "Recruit-origin Front End return navigation; existing standalone and Platform behavior preserved"
 }
