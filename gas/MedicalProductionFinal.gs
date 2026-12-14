@@ -25,7 +25,8 @@ const AVA_MEDICAL = Object.freeze({
     CLAIM_RULES: "Claim_Rules",
     CLAIM_CASES: "Claim_Cases",
     PREMIUM_SETTINGS: "Premium_Settings",
-    PLAN_COMPARISON: "Plan_Comparison"
+    PLAN_COMPARISON: "Plan_Comparison",
+    JOURNEY_CONTENT: "Journey_Content"
   }),
   PREMIUM_SHEETS: Object.freeze([
     "女靈活計劃",
@@ -50,6 +51,7 @@ const MEDICAL_OFFICIAL_DATASETS = Object.freeze({
   claimCases: { sheet: "Claim_Cases", ids: ["case_id"], fields: ["case_title", "condition_name", "treatment_name", "medical_cost", "actual_reimbursement", "case_date", "source_type", "source_url", "verified", "enabled", "sort_order"], types: { medical_cost: "number", actual_reimbursement: "number", verified: "boolean", enabled: "boolean", sort_order: "number" } },
   premiumSettings: { sheet: "Premium_Settings", ids: ["setting_id"], fields: ["title", "description", "value", "start_date", "end_date", "enabled", "sort_order"], types: { enabled: "boolean", sort_order: "number" } },
   planComparison: { sheet: "Plan_Comparison", ids: ["comparison_id"], fields: ["item_key", "item_name", "plan_id", "condition_state", "main_value", "sub_value", "enabled", "sort_order", "source_name", "source_url", "verified", "notes"], types: { enabled: "boolean", sort_order: "number", verified: "boolean" } },
+  journeyContent: { sheet: "Journey_Content", ids: ["content_id"], fields: ["page_id", "kind", "title", "subtitle", "image_url", "source_name", "source_url", "source_date", "price_label", "price_context", "enabled", "sort_order"], types: { enabled: "boolean", sort_order: "number" } },
   config: { sheet: "Config", ids: ["config_key"], fields: ["config_value", "description"], types: {} }
 });
 
@@ -155,6 +157,7 @@ function medicalFullBootstrap_() {
     claimCases: snapshot.claimCases,
     premiumSettings: snapshot.premiumSettings,
     planComparison: snapshot.planComparison,
+    journeyContent: snapshot.journeyContent,
     premiumTables: snapshot.premiumTables
   };
 }
@@ -262,6 +265,21 @@ function medicalSheet_(name) {
 }
 
 /** Safe one-time setup: create the dedicated tab, or validate it in place. */
+function initializeMedicalJourneyContentSheet_() {
+  const headers = ["content_id", "page_id", "kind", "title", "subtitle", "image_url", "source_name", "source_url", "source_date", "price_label", "price_context", "enabled", "sort_order"];
+  const ss = medicalSpreadsheet_();
+  let sheet = ss.getSheetByName(AVA_MEDICAL.SHEETS.JOURNEY_CONTENT);
+  if (!sheet) {
+    sheet = ss.insertSheet(AVA_MEDICAL.SHEETS.JOURNEY_CONTENT);
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    return { created: true, headers };
+  }
+  const actual = sheet.getRange(1, 1, 1, Math.max(sheet.getLastColumn(), headers.length)).getValues()[0].map(String);
+  const missing = headers.filter(header => !actual.includes(header));
+  if (missing.length) throw new Error("Journey_Content missing headers: " + missing.join(", "));
+  return { created: false, headers: actual };
+}
+
 function initializeMedicalPlanComparisonSheet_() {
   const ss = medicalSpreadsheet_();
   let sheet = ss.getSheetByName(AVA_MEDICAL.SHEETS.PLAN_COMPARISON);
@@ -381,9 +399,10 @@ function medicalOfficialReadSnapshot_() {
   const claimCases = medicalOfficialReadObjects_(ss, AVA_MEDICAL.SHEETS.CLAIM_CASES, "sort_order");
   const premiumSettings = medicalOfficialReadObjects_(ss, AVA_MEDICAL.SHEETS.PREMIUM_SETTINGS, "sort_order");
   const planComparison = medicalOfficialReadObjects_(ss, AVA_MEDICAL.SHEETS.PLAN_COMPARISON, "sort_order");
+  const journeyContent = medicalOfficialReadObjects_(ss, AVA_MEDICAL.SHEETS.JOURNEY_CONTENT, "sort_order");
   const premiumTables = readPremiumTables_(ss) || {};
-  const adminDatasets = { pages, options, plans, claimRules, claimCases, premiumSettings, planComparison, config: medicalOfficialConfigRows_(config) };
-  const payload = { pages, options, plans, claimRules, claimCases, premiumSettings, planComparison, premiumTables, config, adminDatasets };
+  const adminDatasets = { pages, options, plans, claimRules, claimCases, premiumSettings, planComparison, journeyContent, config: medicalOfficialConfigRows_(config) };
+  const payload = { pages, options, plans, claimRules, claimCases, premiumSettings, planComparison, journeyContent, premiumTables, config, adminDatasets };
   const version = String(config.data_version || AVA_MEDICAL.SCHEMA_VERSION || "unknown");
   return Object.assign({ success: true, version, revision: medicalOfficialRevision_(payload) }, payload);
 }
