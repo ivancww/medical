@@ -16,10 +16,10 @@ const sync = context.MedicalOfficialSync;
 const expected = [
   ['pages', '頁面設定'], ['options', '選項設定'], ['plans', '產品及保障'],
   ['claimRules', '理賠規則'], ['claimCases', '理賠案例'],
-  ['premiumSettings', '保費設定'], ['planComparison', 'P7 保障比較'], ['config', '系統設定']
+  ['premiumSettings', '保費設定'], ['planComparison', 'P7 保障比較'], ['journeyContent', '醫療情境旅程'], ['config', '系統設定']
 ];
 
-assert.equal(JSON.stringify(sync.DATASETS.map(({ key, label }) => [key, label])), JSON.stringify(expected), 'Medical keeps all eight App-owned Admin domains');
+assert.equal(JSON.stringify(sync.DATASETS.map(({ key, label }) => [key, label])), JSON.stringify(expected), 'Medical retains existing Admin domains and adds journey content');
 assert.equal(JSON.stringify(sync.READ_ONLY), JSON.stringify(['premiumTables', 'premium_tables']), 'Medical premium tables remain read-only');
 assert.equal(sync.FIELD_LABELS.source_name, '資料來源名稱');
 assert.match(ui, /role="tablist"/);
