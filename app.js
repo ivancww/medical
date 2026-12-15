@@ -111,13 +111,30 @@ function renderEmotionalPage({scrollToTop=false}={}){
  if(id==='M06')body+=claimCaseBlock()+readyClaimIllustrationBlock();
  if(id==='M07')body+=readyClaimIllustrationBlock();
  if(id==='M08')body+='<p>查看醫療計劃、保障比較、保費及適用條件。</p><button class="ava-button" id="emotionalPlanHub">查看計劃資料</button>';
- if(id==='M09')body+='<p class="helper">個人化保障 Poster 正在準備。</p>';
+ if(id==='M09')body+=emotionalPosterBlock();
  $('#pageCard').innerHTML=body;
  $$('[data-medical-choice]').forEach(button=>button.onclick=()=>{state.answers=MedicalEmotionalJourney.toggleSelection(state.answers,id,button.dataset.medicalChoice);renderEmotionalPage()});
  $('#emotionalPlanHub')?.addEventListener('click',openPlanHub);
+ $('#medicalPosterSave')?.addEventListener('click',()=>exportMedicalPoster(false));
+ $('#medicalPosterShare')?.addEventListener('click',()=>exportMedicalPoster(true));
  if(id==='M05'&&(state.answers.M05||[]).includes('company'))bindCompanyMedicalInputs();
  if(id==='M06'||id==='M07'){const input=$('#claimCostDirect');if(input){input.oninput=()=>{state.claimCost=Math.max(0,Number(input.value.replace(/[^0-9.]/g,''))||0);refreshClaimIllustration()};input.onblur=()=>{input.value=claimCostInputValue(state.claimCost)}}for(const key of ['eliteDeductible','wiseDeductible']){const field=$('#'+key);if(field)field.onchange=()=>{state[key]=Number(field.value);refreshClaimIllustration()}}}
  persistJourneySession();if(scrollToTop&&changed)scrollJourneyPageToTop();
+}
+function medicalPosterLines(){
+ const plan=productData().find(p=>p.id===state.selectedPlan),P=window.AVAMedicalProductData;
+ const base=plan&&P?P.lookupPremium(state.official,plan.id,{age:state.age,gender:state.gender,deductible:deductibleFor(plan.id)}):null;
+ const annual=base===null?null:P.calculatePremium(base,{vitality:false,vhis:false,mode:'annual'}),discount=base===null?null:P.calculatePremium(base,{vitality:true,vhis:false,mode:'annual'});
+ const deductible=plan&&plan.rule?.illustration_method==='deductible_then_cover'?money(deductibleFor(plan.id)):'按計劃條款';
+ return ['醫療保障概要','計劃：'+(plan?.name||'未有已核實計劃'),'年齡：'+state.age+' 歲　性別：'+(state.gender==='male'?'男':'女'),'自付額：'+deductible,'年繳保費：'+(annual?money(annual.charged):'資料未有'),'健康程式折扣後年繳：'+(discount?money(discount.charged):'資料未有'),...(discount?['健康程式會費另計：'+money(discount.vitalityFeeAnnual)+'/年']:[]),'保費及保障以實際報價、資格及條款為準。'];
+}
+function emotionalPosterBlock(){return '<p class="helper">以下採用目前所選計劃及資料。請先到「直接查看方案」核對年齡、性別、自付額及保費。</p><div class="ava-card">'+medicalPosterLines().map((line,i)=>i===0?'<h3>'+esc(line)+'</h3>':'<p>'+esc(line)+'</p>').join('')+'</div><div class="nav-actions"><button type="button" class="ava-button" id="medicalPosterSave">儲存 PNG</button><button type="button" class="ava-button ava-button--secondary" id="medicalPosterShare">分享 PNG</button></div><p class="helper" id="medicalPosterStatus" role="status"></p>'}
+async function exportMedicalPoster(share){
+ const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=1400;const ctx=canvas.getContext('2d');const status=$('#medicalPosterStatus');if(!ctx){status.textContent='此裝置未能產生圖片。';return}
+ ctx.fillStyle='#f2f7fc';ctx.fillRect(0,0,1200,1400);ctx.fillStyle='#ffffff';ctx.fillRect(65,65,1070,1270);ctx.fillStyle='#1f3a5a';const lines=medicalPosterLines();lines.forEach((line,i)=>{ctx.font=(i===0?'bold 54px ':'36px ')+'sans-serif';ctx.fillText(line,110,160+i*118,980)});
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob){status.textContent='未能產生圖片，請重試。';return}
+ const file=new File([blob],'AVA-Medical.png',{type:'image/png'});if(share&&navigator.canShare?.({files:[file]})&&navigator.share){try{await navigator.share({files:[file],title:'醫療保障概要'});status.textContent='已開啟分享。';return}catch(error){if(error.name==='AbortError')return}}
+ const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent=share?'裝置未支援圖片分享，已改為下載。':'已開始下載 PNG。';
 }
 function hasCompanyMedical(){if(state.journey==='emotional')return (state.answers.M05||[]).includes('company');const v=state.answers.R02||state.answers.r02||state.answers.ready_existing||'';return v==='company_medical'}
 function companyMedicalPaid(cost){state.companyPaid=hasCompanyMedical()?Math.min(Math.max(0,+cost||0),Math.max(0,+state.companyCoverage||0))*Math.max(0,Math.min(100,+state.companyRate||0))/100:0;return state.companyPaid}
