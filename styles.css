@@ -39,3 +39,5 @@
 .medical-scene-cards .option-card img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;margin-bottom:12px}
 
 .medical-scene-placeholder{display:grid;place-items:center;width:100%;aspect-ratio:16/10;margin-bottom:12px;border-radius:12px;background:linear-gradient(140deg,#e9f2f8,#f7fafc);color:#52728a;font-size:.95rem;font-weight:600}
+
+.medical-cost-cards summary img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;margin-bottom:12px}
