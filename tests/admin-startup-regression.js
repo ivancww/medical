@@ -12,6 +12,7 @@ const buttons = [
 ];
 const calls = [];
 const context = {
+  state: { entry: 'admin' },
   setEntry() { calls.push('entry'); },
   startJourney(journey) { calls.push(journey); },
   $() { return buttons[0]; },

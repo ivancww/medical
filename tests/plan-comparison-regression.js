@@ -12,7 +12,7 @@ assert.match(source, /plancomparison: "plan_comparison"/);
 assert.match(source, /comparisonitems: "plan_comparison"/);
 assert.match(source, /comparison_items: "plan_comparison"/);
 assert.match(source, /planComparison: snapshot\.planComparison/);
-assert.match(source, /const payload = \{ pages, options, plans, claimRules, claimCases, premiumSettings, planComparison, premiumTables/);
+assert.match(source, /const payload = \{[^}]*\bplanComparison\b[^}]*\bpremiumTables\b/);
 assert.match(source, /legacyKeys = \[.*"planComparison"/);
 assert.match(source, /initializeMedicalPlanComparisonSheet_/);
 assert.match(source, /createOfficialRecord/);
@@ -54,7 +54,8 @@ const sheetValues = {
   Claim_Rules: [['plan_id', 'plan_name', 'default_rate', 'deductible_enabled'], ['ELITE', 'Elite', 1, true]],
   Claim_Cases: [['case_id', 'case_title', 'verified', 'enabled', 'sort_order'], ['C1', 'Case', true, true, 1]],
   Premium_Settings: [['setting_id', 'title', 'enabled', 'sort_order'], ['S1', 'Setting', true, 1]],
-  Plan_Comparison: [headers, ...comparisonRows]
+  Plan_Comparison: [headers, ...comparisonRows],
+  Journey_Content: [['content_id','page_id','kind','title','enabled','sort_order','route_target'], ['M01','M01','page','引發思考',true,1,'home']]
 };
 const sheets = Object.fromEntries(Object.entries(sheetValues).map(([name, values]) => [name, new FakeSheet(values)]));
 const spreadsheet = {
@@ -81,6 +82,9 @@ const first = sandbox.medicalOfficialReadSnapshot_();
 assert.equal(first.planComparison.length, comparisonRows.length);
 assert.equal(first.adminDatasets.planComparison[0].comparison_id, 'CMP-1');
 assert.match(first.revision, /^[a-f0-9]{64}$/);
+assert.equal(sandbox.getDataset_('journeyContent').data[0].content_id, 'M01');
+assert.equal(sandbox.getDataset_('journey_content').data[0].title, '引發思考');
+assert.equal(sandbox.medicalFullBootstrap_().journeyContent[0].title, '引發思考');
 assert.equal(sandbox.medicalFullBootstrap_().planComparison.length, comparisonRows.length, 'full bootstrap includes planComparison');
 for (const alias of ['planComparison', 'plan_comparison', 'comparisonItems', 'comparison_items']) {
   const result = sandbox.getDataset_(alias);
@@ -109,6 +113,10 @@ const created = sandbox.medicalCreateOfficialRecord_({
 });
 assert.equal(created.success, true, 'targeted create succeeds');
 assert.equal(created.data.planComparison.some(row => row.comparison_id === 'CMP-NEW'), true);
+const journeyUpdate = sandbox.medicalUpdateOfficialRecord_({dataset:'journeyContent',recordId:'M01',expectedVersion:created.revision,changes:{title:'新標題',route_target:'ready'}});
+assert.equal(journeyUpdate.data.journeyContent[0].title,'新標題');
+assert.equal(journeyUpdate.data.journeyContent[0].route_target,'ready');
+assert.notEqual(journeyUpdate.revision,created.revision,'journey edits update the official revision');
 assert.throws(() => sandbox.medicalUpdateOfficialRecord_({
   dataset: 'planComparison', recordId: 'CMP-1', expectedVersion: updated.revision,
   changes: { comparison_id: 'changed' }

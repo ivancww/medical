@@ -1,0 +1,78 @@
+"""Exercise the new journey and offline shell with synthetic Official data."""
+import importlib.util
+import json
+import os
+import threading
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location('medical_fixture', ROOT / 'tests/ready-product-browser.py')
+fixture = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(fixture)
+server = ThreadingHTTPServer(('127.0.0.1', 0), fixture.QuietHandler)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+try:
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None, args=['--no-sandbox'])
+        for width, height in [(390, 844), (768, 1024), (1100, 800)]:
+            context = browser.new_context(viewport={'width': width, 'height': height}, accept_downloads=True)
+            context.add_init_script("localStorage.setItem('ava.medical.official.v1'," + json.dumps(json.dumps(fixture.OFFICIAL, ensure_ascii=False)) + ");")
+            page = context.new_page()
+            errors = []
+            page.on('pageerror', lambda error: errors.append(str(error)))
+            page.route('**/exec**', lambda route: route.fulfill(status=200, content_type='application/json', body=json.dumps({'status': 'success', **fixture.OFFICIAL})))
+            page.route('https://ivancww.github.io/avaplatform/**', lambda route: route.abort())
+            page.goto(f'http://127.0.0.1:{server.server_port}/', wait_until='domcontentloaded')
+            page.wait_for_function("typeof state !== 'undefined' && state.official !== null")
+            assert page.locator('.app-header').is_hidden()
+            toggle_box = page.locator('#headerToggle').bounding_box()
+            assert toggle_box and toggle_box['width'] >= 44 and toggle_box['height'] >= 44
+            page.locator('#headerToggle').click()
+            assert page.locator('.app-header').is_visible()
+            assert page.locator('.app-header a').is_visible()
+            page.locator('#headerToggle').click()
+            assert page.locator('.app-header').is_hidden()
+            page.locator('#headerToggle').click()
+            page.evaluate("setMode('presentation')")
+            assert page.locator('.app-header').is_hidden()
+            page.evaluate("setMode('use')")
+            page.locator('[data-journey="emotional"]').click()
+            assert page.evaluate("Boolean(document.querySelector('#pageCard').compareDocumentPosition(document.querySelector('#viewPlansBtn')) & Node.DOCUMENT_POSITION_FOLLOWING)")
+            assert page.locator('#pageCard h2').inner_text() == '引發思考'
+            page.locator('#nextBtn').click()
+            page.locator('[data-medical-choice="consult"]').click()
+            assert page.locator('[data-medical-choice="consult"]').get_attribute('aria-pressed') == 'true'
+            page.locator('[data-medical-choice="consult"]').click()
+            assert page.locator('[data-medical-choice="consult"]').get_attribute('aria-pressed') == 'false'
+            for _ in range(7):
+                page.locator('#nextBtn').click()
+            assert page.locator('#pageCard h2').inner_text() == '個人化保障 Poster'
+            with page.expect_download() as downloaded:
+                page.locator('#medicalPosterSave').click()
+            assert downloaded.value.suggested_filename == 'AVA-Medical.png'
+            destination = Path('/tmp') / f'ava-medical-{width}.png'
+            downloaded.value.save_as(destination)
+            assert destination.read_bytes().startswith(b'\x89PNG\r\n\x1a\n')
+            page.evaluate("Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true}); Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.__sharedFile=data.files[0].name}})")
+            page.locator('#medicalPosterShare').click()
+            page.wait_for_function("window.__sharedFile === 'AVA-Medical.png'")
+            assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+            assert not errors, errors
+            page.locator('#medicalJourneyFinish').click()
+            assert page.locator('#home').is_visible()
+            if width == 390:
+                page.evaluate('navigator.serviceWorker.ready')
+                page.reload(wait_until='domcontentloaded')
+                page.wait_for_function('navigator.serviceWorker.controller !== null')
+                page.evaluate("sessionStorage.removeItem('ava.medical.journey.session.v1')")
+                context.set_offline(True)
+                page.reload(wait_until='domcontentloaded')
+                page.locator('[data-journey="emotional"]').click()
+                assert page.locator('#pageCard h2').inner_text() == '引發思考'
+            print('PASS emotional journey, PNG and viewport', width, height, flush=True)
+            context.close()
+        browser.close()
+finally:
+    server.shutdown()

@@ -35,3 +35,12 @@
 .medical-projection-card{min-width:0}
 .medical-projection-range{font-size:clamp(16px,2.35vw,22px);font-weight:800;line-height:1.4;overflow-wrap:anywhere;white-space:normal;font-variant-numeric:tabular-nums}
 @media(max-width:650px){.medical-cost-projections{grid-template-columns:1fr}}
+
+.medical-scene-cards .option-card img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;margin-bottom:12px}
+
+.medical-scene-placeholder{display:grid;place-items:center;width:100%;aspect-ratio:16/10;margin-bottom:12px;border-radius:12px;background:linear-gradient(140deg,#e9f2f8,#f7fafc);color:#52728a;font-size:.95rem;font-weight:600}
+
+.medical-cost-cards summary img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;margin-bottom:12px}
+
+/* Frontend only: preserve the original header when expanded. */
+.medical-header-toggle{display:block;margin:0 auto;padding:2px 18px;min-height:44px;min-width:44px;border:0;background:transparent;color:inherit;font-size:20px;cursor:pointer;line-height:1}.medical-header-toggle[hidden],.app-header[hidden]{display:none!important}
