@@ -108,6 +108,7 @@ function renderEmotionalPage({scrollToTop=false}={}){
  if(id==='M08')body+='<p>查看醫療計劃、保障比較、保費及適用條件。</p>'+planFeaturesBlockV2()+'<button class="ava-button" id="emotionalPlanHub">查看保費及完整計劃資料</button>';
  if(id==='M09')body+=emotionalPosterBlock();
  $('#pageCard').innerHTML=body;
+ $$('.medical-scene-cards img').forEach(image=>image.onerror=()=>{const placeholder=document.createElement('span');placeholder.className='medical-scene-placeholder';placeholder.setAttribute('aria-hidden','true');placeholder.textContent='醫療情境';image.replaceWith(placeholder)});
  $$('[data-medical-choice]').forEach(button=>button.onclick=()=>{state.answers=MedicalEmotionalJourney.toggleSelection(state.answers,id,button.dataset.medicalChoice);renderEmotionalPage()});
  $('#emotionalPlanHub')?.addEventListener('click',openPlanHub);
  $('#medicalPosterSave')?.addEventListener('click',()=>exportMedicalPoster(false));
@@ -125,7 +126,7 @@ function renderEmotionalPage({scrollToTop=false}={}){
 function medicalSceneBlock(id){
  const defaults=MEDICAL_SCENES[id].map(([key,title],index)=>({content_id:id+'-'+key,page_id:id,kind:'card',title,enabled:true,sort_order:index+1}));
  const raw=Array.isArray(state.official?.journeyContent)?state.official.journeyContent:[],records=raw.filter(row=>row.page_id===id&&row.kind==='card'),allowed=new Set(defaults.map(row=>row.content_id)),rows=(records.length?records:defaults).filter(row=>isEnabled(row)&&allowed.has(row.content_id)).sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0));
- const cards=rows.map(row=>{const key=row.content_id.slice(id.length+1),selected=(state.answers[id]||[]).includes(key);let image='';try{const u=new URL(String(row.image_url||''));if(u.protocol==='https:')image='<img src="'+esc(u.href)+'" alt="" loading="lazy">'}catch(_){}return '<button type="button" class="option-card '+(selected?'selected':'')+'" aria-pressed="'+selected+'" data-medical-choice="'+esc(key)+'">'+image+'<strong>'+esc(row.title||'')+'</strong>'+(row.subtitle?'<small>'+esc(row.subtitle)+'</small>':'')+'</button>'}).join('');
+ const cards=rows.map(row=>{const key=row.content_id.slice(id.length+1),selected=(state.answers[id]||[]).includes(key);let image='';try{const u=new URL(String(row.image_url||''));if(u.protocol==='https:')image='<img src="'+esc(u.href)+'" alt="" loading="lazy">'}catch(_){}return '<button type="button" class="option-card '+(selected?'selected':'')+'" aria-pressed="'+selected+'" data-medical-choice="'+esc(key)+'">'+(image||'<span class="medical-scene-placeholder" aria-hidden="true">醫療情境</span>')+'<strong>'+esc(row.title||'')+'</strong>'+(row.subtitle?'<small>'+esc(row.subtitle)+'</small>':'')+'</button>'}).join('');
  return '<p class="helper">可選擇多項，亦可不選擇直接繼續。</p><div class="options medical-scene-cards">'+cards+'</div>';
 }
 function medicalExpenseBlock(){
