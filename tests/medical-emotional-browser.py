@@ -46,6 +46,8 @@ try:
             page.wait_for_function("window.__sharedFile === 'AVA-Medical.png'")
             assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
             assert not errors, errors
+            page.locator('#medicalJourneyFinish').click()
+            assert page.locator('#home').is_visible()
             if width == 390:
                 page.evaluate('navigator.serviceWorker.ready')
                 page.reload(wait_until='domcontentloaded')
