@@ -51,7 +51,7 @@ const MEDICAL_OFFICIAL_DATASETS = Object.freeze({
   claimCases: { sheet: "Claim_Cases", ids: ["case_id"], fields: ["case_title", "condition_name", "treatment_name", "medical_cost", "actual_reimbursement", "case_date", "source_type", "source_url", "verified", "enabled", "sort_order"], types: { medical_cost: "number", actual_reimbursement: "number", verified: "boolean", enabled: "boolean", sort_order: "number" } },
   premiumSettings: { sheet: "Premium_Settings", ids: ["setting_id"], fields: ["title", "description", "value", "start_date", "end_date", "enabled", "sort_order"], types: { enabled: "boolean", sort_order: "number" } },
   planComparison: { sheet: "Plan_Comparison", ids: ["comparison_id"], fields: ["item_key", "item_name", "plan_id", "condition_state", "main_value", "sub_value", "enabled", "sort_order", "source_name", "source_url", "verified", "notes"], types: { enabled: "boolean", sort_order: "number", verified: "boolean" } },
-  journeyContent: { sheet: "Journey_Content", ids: ["content_id"], fields: ["page_id", "kind", "title", "subtitle", "image_url", "source_name", "source_url", "source_date", "price_label", "price_context", "enabled", "sort_order"], types: { enabled: "boolean", sort_order: "number" } },
+  journeyContent: { sheet: "Journey_Content", ids: ["content_id"], fields: ["page_id", "kind", "title", "subtitle", "image_url", "source_name", "source_url", "source_date", "price_label", "price_context", "route_target", "enabled", "sort_order"], types: { enabled: "boolean", sort_order: "number" } },
   config: { sheet: "Config", ids: ["config_key"], fields: ["config_value", "description"], types: {} }
 });
 
@@ -268,7 +268,7 @@ function medicalSheet_(name) {
 
 /** Safe one-time setup: create the dedicated tab, or validate it in place. */
 function initializeMedicalJourneyContentSheet_() {
-  const headers = ["content_id", "page_id", "kind", "title", "subtitle", "image_url", "source_name", "source_url", "source_date", "price_label", "price_context", "enabled", "sort_order"];
+  const headers = ["content_id", "page_id", "kind", "title", "subtitle", "image_url", "source_name", "source_url", "source_date", "price_label", "price_context", "enabled", "sort_order", "route_target"];
   const ss = medicalSpreadsheet_();
   let sheet = ss.getSheetByName(AVA_MEDICAL.SHEETS.JOURNEY_CONTENT);
   if (!sheet) {
