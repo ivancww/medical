@@ -43,4 +43,4 @@
 .medical-cost-cards summary img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;margin-bottom:12px}
 
 /* Frontend only: preserve the original header when expanded. */
-.medical-header-toggle{display:block;margin:0 auto;padding:2px 18px;min-height:28px;border:0;background:transparent;color:inherit;font-size:20px;cursor:pointer;line-height:1}.medical-header-toggle[hidden],.app-header[hidden]{display:none!important}
+.medical-header-toggle{display:block;margin:0 auto;padding:2px 18px;min-height:44px;min-width:44px;border:0;background:transparent;color:inherit;font-size:20px;cursor:pointer;line-height:1}.medical-header-toggle[hidden],.app-header[hidden]{display:none!important}
