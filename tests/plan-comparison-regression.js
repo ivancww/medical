@@ -54,7 +54,8 @@ const sheetValues = {
   Claim_Rules: [['plan_id', 'plan_name', 'default_rate', 'deductible_enabled'], ['ELITE', 'Elite', 1, true]],
   Claim_Cases: [['case_id', 'case_title', 'verified', 'enabled', 'sort_order'], ['C1', 'Case', true, true, 1]],
   Premium_Settings: [['setting_id', 'title', 'enabled', 'sort_order'], ['S1', 'Setting', true, 1]],
-  Plan_Comparison: [headers, ...comparisonRows]
+  Plan_Comparison: [headers, ...comparisonRows],
+  Journey_Content: [['content_id','page_id','kind','title','enabled','sort_order'], ['M01','M01','page','引發思考',true,1]]
 };
 const sheets = Object.fromEntries(Object.entries(sheetValues).map(([name, values]) => [name, new FakeSheet(values)]));
 const spreadsheet = {
@@ -81,6 +82,9 @@ const first = sandbox.medicalOfficialReadSnapshot_();
 assert.equal(first.planComparison.length, comparisonRows.length);
 assert.equal(first.adminDatasets.planComparison[0].comparison_id, 'CMP-1');
 assert.match(first.revision, /^[a-f0-9]{64}$/);
+assert.equal(sandbox.getDataset_('journeyContent').data[0].content_id, 'M01');
+assert.equal(sandbox.getDataset_('journey_content').data[0].title, '引發思考');
+assert.equal(sandbox.medicalFullBootstrap_().journeyContent[0].title, '引發思考');
 assert.equal(sandbox.medicalFullBootstrap_().planComparison.length, comparisonRows.length, 'full bootstrap includes planComparison');
 for (const alias of ['planComparison', 'plan_comparison', 'comparisonItems', 'comparison_items']) {
   const result = sandbox.getDataset_(alias);
