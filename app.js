@@ -105,7 +105,7 @@ function renderEmotionalPage({scrollToTop=false}={}){
  if(id==='M03')body+=medicalExpenseBlock();
  if(id==='M06')body+=claimCaseBlock()+readyClaimIllustrationBlock();
  if(id==='M07')body+=readyClaimIllustrationBlock();
- if(id==='M08')body+='<p>查看醫療計劃、保障比較、保費及適用條件。</p><button class="ava-button" id="emotionalPlanHub">查看計劃資料</button>';
+ if(id==='M08')body+='<p>查看醫療計劃、保障比較、保費及適用條件。</p>'+planFeaturesBlockV2()+'<button class="ava-button" id="emotionalPlanHub">查看保費及完整計劃資料</button>';
  if(id==='M09')body+=emotionalPosterBlock();
  $('#pageCard').innerHTML=body;
  $$('[data-medical-choice]').forEach(button=>button.onclick=()=>{state.answers=MedicalEmotionalJourney.toggleSelection(state.answers,id,button.dataset.medicalChoice);renderEmotionalPage()});
@@ -113,6 +113,12 @@ function renderEmotionalPage({scrollToTop=false}={}){
  $('#medicalPosterSave')?.addEventListener('click',()=>exportMedicalPoster(false));
  $('#medicalPosterShare')?.addEventListener('click',()=>exportMedicalPoster(true));
  if(id==='M05'&&(state.answers.M05||[]).includes('company'))bindCompanyMedicalInputs();
+ if(id==='M08'){
+  $$('.plan-visibility-toggle').forEach(input=>input.onchange=()=>{state.planVisibility[input.dataset.planId]=input.checked;renderEmotionalPage()});
+  $$('.wise-condition-toggle').forEach(input=>input.onchange=()=>{state.wiseConditions[input.dataset.conditionKey]=input.checked;renderEmotionalPage()});
+  $$('.flexi-network-toggle').forEach(input=>input.onchange=()=>{state.flexiNonNetwork=input.checked;renderEmotionalPage()});
+ }
+
  if(id==='M06'||id==='M07'){const input=$('#claimCostDirect');if(input){input.oninput=()=>{state.claimCost=Math.max(0,Number(input.value.replace(/[^0-9.]/g,''))||0);refreshClaimIllustration()};input.onblur=()=>{input.value=claimCostInputValue(state.claimCost)}}for(const key of ['eliteDeductible','wiseDeductible']){const field=$('#'+key);if(field)field.onchange=()=>{state[key]=Number(field.value);refreshClaimIllustration()}}}
  persistJourneySession();if(scrollToTop&&changed)scrollJourneyPageToTop();
 }
@@ -138,7 +144,7 @@ function medicalPosterLines(){
  const base=plan&&P?P.lookupPremium(state.official,plan.id,{age:state.age,gender:state.gender,deductible:deductibleFor(plan.id)}):null;
  const annual=base===null?null:P.calculatePremium(base,{vitality:false,vhis:false,mode:'annual'}),discount=base===null?null:P.calculatePremium(base,{vitality:true,vhis:false,mode:'annual'});
  const deductible=plan&&plan.rule?.illustration_method==='deductible_then_cover'?money(deductibleFor(plan.id)):'按計劃條款';
- return ['醫療保障概要','計劃：'+(plan?.name||'未有已核實計劃'),'年齡：'+state.age+' 歲　性別：'+(state.gender==='male'?'男':'女'),'自付額：'+deductible,'年繳保費：'+(annual?money(annual.charged):'資料未有'),'健康程式折扣後年繳：'+(discount?money(discount.charged):'資料未有'),...(discount?['健康程式會費另計：'+money(discount.vitalityFeeAnnual)+'/年']:[]),'保費及保障以實際報價、資格及條款為準。'];
+ return ['醫療保障概要','計劃：'+(plan?.name||'未有已核實計劃'),'年齡：'+state.age+' 歲　性別：'+(state.gender==='male'?'男':'女'),'自付額：'+deductible,'年繳保費：'+(annual?money(annual.charged):'資料未有'),'健康程式折扣後年繳（如符合資格）：'+(discount?money(discount.charged):'資料未有'),...(discount?['健康程式會費另計：'+money(discount.vitalityFeeAnnual)+'/年']:[]),'保費及保障以實際報價、資格及條款為準。'];
 }
 function emotionalPosterBlock(){return '<p class="helper">以下採用目前所選計劃及資料。請先到「直接查看方案」核對年齡、性別、自付額及保費。</p><div class="ava-card">'+medicalPosterLines().map((line,i)=>i===0?'<h3>'+esc(line)+'</h3>':'<p>'+esc(line)+'</p>').join('')+'</div><div class="nav-actions"><button type="button" class="ava-button" id="medicalPosterSave">儲存 PNG</button><button type="button" class="ava-button ava-button--secondary" id="medicalPosterShare">分享 PNG</button></div><p class="helper" id="medicalPosterStatus" role="status"></p>'}
 async function exportMedicalPoster(share){
