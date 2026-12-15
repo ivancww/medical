@@ -100,7 +100,7 @@ function renderEmotionalPage({scrollToTop=false}={}){
  $('#progressText').textContent=(state.index+1)+' / '+pages.length;$('#nextBtn').hidden=state.index===pages.length-1;$('#nextBtn').textContent='下一步';$('#viewPlansBtn').hidden=false;
  let body='<p class="eyebrow">醫療情境</p><h2>'+esc(emotionalText(id,p.title))+'</h2>';
  const pageRecord=(state.official?.journeyContent||[]).find(row=>row.content_id===id&&row.kind==='page'&&isEnabled(row));if(pageRecord?.subtitle)body+='<p class="subtitle">'+esc(pageRecord.subtitle)+'</p>';
- if(id==='M01') body+='<div class="options"><article class="ava-card"><p>'+esc(emotionalText('M01-Q1','如果有一天需要檢查或治療，你會最在意甚麼？'))+'</p></article><article class="ava-card"><p>'+esc(emotionalText('M01-Q2','你希望如何安排就醫時間及治療？'))+'</p></article><article class="ava-card"><p>'+esc(emotionalText('M01-Q3','現有醫療安排能否配合你想要的選擇？'))+'</p></article></div>';
+ if(id==='M01')body+=medicalQuestionsBlock();
  if(MEDICAL_SCENES[id])body+=medicalSceneBlock(id);
  if(id==='M05'&&(state.answers.M05||[]).includes('company'))body+=companyMedicalBlock();
  if(id==='M03')body+=medicalExpenseBlock();
@@ -125,6 +125,11 @@ function renderEmotionalPage({scrollToTop=false}={}){
 
  if(id==='M06'||id==='M07'){const input=$('#claimCostDirect');if(input){input.oninput=()=>{state.claimCost=Math.max(0,Number(input.value.replace(/[^0-9.]/g,''))||0);refreshClaimIllustration()};input.onblur=()=>{input.value=claimCostInputValue(state.claimCost)}}for(const key of ['eliteDeductible','wiseDeductible']){const field=$('#'+key);if(field)field.onchange=()=>{state[key]=Number(field.value);refreshClaimIllustration()}}}
  persistJourneySession();if(scrollToTop&&changed)scrollJourneyPageToTop();
+}
+function medicalQuestionsBlock(){
+ const defaults=['如果有一天需要檢查或治療，你會最在意甚麼？','你希望如何安排就醫時間及治療？','現有醫療安排能否配合你想要的選擇？'];const rows=Array.isArray(state.official?.journeyContent)?state.official.journeyContent:[];
+ const questions=defaults.map((title,index)=>{const id='M01-Q'+(index+1),row=rows.find(item=>item&&item.content_id===id&&item.page_id==='M01'&&item.kind==='question');const order=row&&row.sort_order!==''&&row.sort_order!=null?Number(row.sort_order):NaN;return {title:row?.title||title,subtitle:row?.subtitle||'',order:Number.isFinite(order)?order:index+1,index}}).sort((a,b)=>a.order-b.order||a.index-b.index);
+ return '<div class="options">'+questions.map(question=>'<article class="ava-card"><p>'+esc(question.title)+'</p>'+(question.subtitle?'<small>'+esc(question.subtitle)+'</small>':'')+'</article>').join('')+'</div>';
 }
 function medicalSceneBlock(id){
  const defaults=MEDICAL_SCENES[id].map(([key,title],index)=>({content_id:id+'-'+key,page_id:id,kind:'card',title,enabled:true,sort_order:index+1}));
