@@ -27,5 +27,13 @@
     return (Array.isArray(rows) ? rows : []).filter(row => row && row.page_id === pageId && (row.enabled === true || String(row.enabled).toUpperCase() === 'TRUE'))
       .slice().sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
   }
-  return Object.freeze({ pages, toggleSelection, contentRows });
+  function orderedPages(rows) {
+    const source = Array.isArray(rows) ? rows : [];
+    return pages.map((page, index) => {
+      const record = source.find(row => row && row.kind === 'page' && row.content_id === page.id && row.page_id === page.id);
+      const number = record && record.sort_order !== '' && record.sort_order != null ? Number(record.sort_order) : NaN;
+      return { page, index, order: Number.isFinite(number) ? number : index + 1 };
+    }).sort((a, b) => a.order - b.order || a.index - b.index).map(entry => entry.page);
+  }
+  return Object.freeze({ pages, toggleSelection, contentRows, orderedPages });
 });
