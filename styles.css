@@ -44,3 +44,5 @@
 
 /* Frontend only: preserve the original header when expanded. */
 .medical-header-toggle{display:block;margin:0 auto;padding:2px 18px;min-height:44px;min-width:44px;border:0;background:transparent;color:inherit;font-size:20px;cursor:pointer;line-height:1}.medical-header-toggle[hidden],.app-header[hidden]{display:none!important}
+
+.medical-cost-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.medical-cost-cards>*{min-width:0;overflow-wrap:anywhere}
