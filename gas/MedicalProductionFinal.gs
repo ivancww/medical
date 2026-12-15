@@ -120,6 +120,7 @@ function getDataset_(requested) {
     premiumtables: "premiums",
     premium_tables: "premiums",
     plancomparison: "plan_comparison",
+    journeycontent: "journey_content",
     comparisonitems: "plan_comparison",
     comparison_items: "plan_comparison"
   }[requestedDataset] || requestedDataset;
@@ -134,6 +135,7 @@ function getDataset_(requested) {
     claim_cases: medicalOfficialReadObjects_(medicalSpreadsheet_(), AVA_MEDICAL.SHEETS.CLAIM_CASES, "sort_order"),
     premium_settings: medicalOfficialReadObjects_(medicalSpreadsheet_(), AVA_MEDICAL.SHEETS.PREMIUM_SETTINGS, "sort_order"),
     plan_comparison: medicalOfficialReadObjects_(medicalSpreadsheet_(), AVA_MEDICAL.SHEETS.PLAN_COMPARISON, "sort_order"),
+    journey_content: medicalOfficialReadObjects_(medicalSpreadsheet_(), AVA_MEDICAL.SHEETS.JOURNEY_CONTENT, "sort_order"),
     premiums: readPremiumTables_(medicalSpreadsheet_())
   };
   if (!Object.prototype.hasOwnProperty.call(data, dataset)) throw new Error("Unsupported dataset");
