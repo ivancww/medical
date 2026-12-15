@@ -204,9 +204,15 @@ def run():
                         for key in ['premiums','claims']:
                             section(page,key)
                             check_visual(page,f'{name}/hub-{key}')
-                # Return to AVA remains visible, usable and outside presentation-mode agent chrome.
+                # Customer header is collapsed by default; its original Return to AVA remains usable after expansion.
                 page.evaluate("setMode('presentation')")
-                check(page.get_by_role('link',name='返回 AVA',exact=True).is_visible(),f'{name} Return to AVA remains in presentation')
+                toggle=page.locator('#headerToggle')
+                if toggle.get_attribute('aria-expanded') == 'true': toggle.click()
+                check(not page.get_by_role('link',name='返回 AVA',exact=True).is_visible(),f'{name} header starts collapsed in presentation')
+                toggle.click()
+                check(page.get_by_role('link',name='返回 AVA',exact=True).is_visible(),f'{name} Return to AVA is available after expansion')
+                toggle.click()
+                check(toggle.get_attribute('aria-expanded') == 'false',f'{name} header collapses again')
                 page.evaluate("setMode('use')")
             for width in [320,390]:
                 page.set_viewport_size({'width':width,'height':844})

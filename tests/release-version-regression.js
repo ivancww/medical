@@ -55,5 +55,8 @@ for (const asset of ['medical-firebase-module.js', 'ava-admin-connector.mjs']) {
 }
 assert.match(connectorPin, /Medical release: \`v1\.3\.0\`/);
 
+assert.match(fs.readFileSync('medical-admin-auth.js','utf8'), /ava-admin-connector\.mjs\?v=1\.3\.0/);
+assert.match(fs.readFileSync('medical-firebase-bootstrap.js','utf8'), /const RELEASE = \"1\.3\.0\"/);
+
 console.log('Medical frontend release identity v1.3.0 is consistent across source, build and PWA metadata');
 
