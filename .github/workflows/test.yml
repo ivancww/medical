@@ -135,6 +135,8 @@ jobs:
           node tests/medical-gas-dual-contract-regression.js
           node tests/medical-firebase-auth-regression.js
           node tests/medical-firebase-architecture-regression.js
+          node tests/medical-emotional-journey-regression.js
+          node tests/medical-emotional-cost-sync-regression.js
           node tests/plan-comparison-regression.js
           node tests/plan-comparison-pipeline-regression.js
           node tests/official-sync-contract.js
