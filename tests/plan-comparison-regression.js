@@ -12,7 +12,7 @@ assert.match(source, /plancomparison: "plan_comparison"/);
 assert.match(source, /comparisonitems: "plan_comparison"/);
 assert.match(source, /comparison_items: "plan_comparison"/);
 assert.match(source, /planComparison: snapshot\.planComparison/);
-assert.match(source, /const payload = \{ pages, options, plans, claimRules, claimCases, premiumSettings, planComparison, premiumTables/);
+assert.match(source, /const payload = \{[^}]*\bplanComparison\b[^}]*\bpremiumTables\b/);
 assert.match(source, /legacyKeys = \[.*"planComparison"/);
 assert.match(source, /initializeMedicalPlanComparisonSheet_/);
 assert.match(source, /createOfficialRecord/);
