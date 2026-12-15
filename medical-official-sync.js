@@ -40,7 +40,15 @@
   function rows(official, key) { const value = official?.adminDatasets?.[key] ?? official?.[key]; if (Array.isArray(value)) return value; if (value && typeof value === "object") return Object.entries(value).map(([id, record]) => ({ id, ...(record || {}) })); return []; }
   function sameValue(left, right) { return JSON.stringify(left) === JSON.stringify(right); }
   function recordId(record, def) { return def.id.map(key => record?.[key]).find(value => value !== undefined && value !== null && String(value) !== "") ?? ""; }
-  function editableFields(record, def) { return def.fields.filter(field => Object.prototype.hasOwnProperty.call(record || {}, field)); }
+  function editableFields(record, def) {
+    let fields = def.fields;
+    if (def.key === "journeyContent") {
+      const byKind = { page: ["title", "subtitle", "sort_order"], question: ["title", "subtitle", "sort_order"], card: ["title", "subtitle", "image_url", "enabled", "sort_order"], cost: ["title", "subtitle", "image_url", "source_name", "source_url", "source_date", "price_label", "price_context", "enabled", "sort_order"] };
+      fields = [...(byKind[record?.kind] || [])];
+      if (record?.kind === "page" && record?.content_id === "M09") fields.push("route_target");
+    }
+    return fields.filter(field => Object.prototype.hasOwnProperty.call(record || {}, field));
+  }
   function fieldLabel(field) { return FIELD_LABELS[field] || LABELS.unknownField; }
   function esc(value) { return String(value ?? "").replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character])); }
   function valueForEdit(value) { return value !== null && typeof value === "object" ? JSON.stringify(value) : String(value ?? ""); }
