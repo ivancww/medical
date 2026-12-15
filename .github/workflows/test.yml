@@ -175,6 +175,7 @@ jobs:
         run: |
           python tests/ready-product-browser.py
           python tests/guided-plan-hub-browser.py
+          python tests/medical-emotional-browser.py
       - name: Verify comparison cache/UI with a captured live payload (read only)
         env:
           AVA_MOTHER_ROOT: ${{ github.workspace }}/.qa-mother
