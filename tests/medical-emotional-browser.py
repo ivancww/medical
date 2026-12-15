@@ -27,6 +27,8 @@ try:
             page.goto(f'http://127.0.0.1:{server.server_port}/', wait_until='domcontentloaded')
             page.wait_for_function("typeof state !== 'undefined' && state.official !== null")
             assert page.locator('.app-header').is_hidden()
+            toggle_box = page.locator('#headerToggle').bounding_box()
+            assert toggle_box and toggle_box['width'] >= 44 and toggle_box['height'] >= 44
             page.locator('#headerToggle').click()
             assert page.locator('.app-header').is_visible()
             assert page.locator('.app-header a').is_visible()
