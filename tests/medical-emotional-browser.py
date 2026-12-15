@@ -25,6 +25,12 @@ try:
             page.route('**/exec**', lambda route: route.fulfill(status=200, content_type='application/json', body=json.dumps({'status': 'success', **fixture.OFFICIAL})))
             page.route('https://ivancww.github.io/avaplatform/**', lambda route: route.abort())
             page.goto(f'http://127.0.0.1:{server.server_port}/', wait_until='domcontentloaded')
+            assert page.locator('.app-header').is_hidden()
+            page.locator('#headerToggle').click()
+            assert page.locator('.app-header').is_visible()
+            assert page.locator('.app-header a').is_visible()
+            page.locator('#headerToggle').click()
+            assert page.locator('.app-header').is_hidden()
             page.locator('[data-journey="emotional"]').click()
             assert page.locator('#pageCard h2').inner_text() == '引發思考'
             page.locator('#nextBtn').click()
