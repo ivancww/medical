@@ -55,7 +55,7 @@ const sheetValues = {
   Claim_Cases: [['case_id', 'case_title', 'verified', 'enabled', 'sort_order'], ['C1', 'Case', true, true, 1]],
   Premium_Settings: [['setting_id', 'title', 'enabled', 'sort_order'], ['S1', 'Setting', true, 1]],
   Plan_Comparison: [headers, ...comparisonRows],
-  Journey_Content: [['content_id','page_id','kind','title','enabled','sort_order'], ['M01','M01','page','引發思考',true,1]]
+  Journey_Content: [['content_id','page_id','kind','title','enabled','sort_order','route_target'], ['M01','M01','page','引發思考',true,1,'home']]
 };
 const sheets = Object.fromEntries(Object.entries(sheetValues).map(([name, values]) => [name, new FakeSheet(values)]));
 const spreadsheet = {
@@ -113,6 +113,10 @@ const created = sandbox.medicalCreateOfficialRecord_({
 });
 assert.equal(created.success, true, 'targeted create succeeds');
 assert.equal(created.data.planComparison.some(row => row.comparison_id === 'CMP-NEW'), true);
+const journeyUpdate = sandbox.medicalUpdateOfficialRecord_({dataset:'journeyContent',recordId:'M01',expectedVersion:created.revision,changes:{title:'新標題',route_target:'ready'}});
+assert.equal(journeyUpdate.data.journeyContent[0].title,'新標題');
+assert.equal(journeyUpdate.data.journeyContent[0].route_target,'ready');
+assert.notEqual(journeyUpdate.revision,created.revision,'journey edits update the official revision');
 assert.throws(() => sandbox.medicalUpdateOfficialRecord_({
   dataset: 'planComparison', recordId: 'CMP-1', expectedVersion: updated.revision,
   changes: { comparison_id: 'changed' }
