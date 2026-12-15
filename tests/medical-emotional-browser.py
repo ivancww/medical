@@ -40,15 +40,19 @@ try:
             page.evaluate("setMode('use')")
             page.locator('[data-journey="emotional"]').click()
             assert page.evaluate("Boolean(document.querySelector('#pageCard').compareDocumentPosition(document.querySelector('#viewPlansBtn')) & Node.DOCUMENT_POSITION_FOLLOWING)")
-            assert page.locator('#pageCard h2').inner_text() == '引發思考'
-            page.locator('#nextBtn').click()
+            assert page.locator('[data-medical-branch]').count() == 2
+            page.locator('[data-medical-branch="public"]').click()
+            assert '公立醫療主要由醫療系統' in page.locator('#pageCard h2').inner_text()
             page.locator('[data-medical-choice="consult"]').click()
             assert page.locator('[data-medical-choice="consult"]').get_attribute('aria-pressed') == 'true'
             page.locator('[data-medical-choice="consult"]').click()
             assert page.locator('[data-medical-choice="consult"]').get_attribute('aria-pressed') == 'false'
-            for _ in range(7):
-                page.locator('#nextBtn').click()
-            assert page.locator('#pageCard h2').inner_text() == '個人化保障 Poster'
+            page.locator('#nextBtn').click()
+            assert '公立醫療並不是全部有資助' in page.locator('#pageCard h2').inner_text()
+            page.locator('#nextBtn').click()
+            page.locator('#autonomyYes').click()
+            page.locator('[data-hub-section="premiums"]').click()
+            page.locator('#generateMedicalPosterBtn').click()
             with page.expect_download() as downloaded:
                 page.locator('#medicalPosterSave').click()
             assert downloaded.value.suggested_filename == 'AVA-Medical.png'
@@ -58,10 +62,21 @@ try:
             page.evaluate("Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true}); Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.__sharedFile=data.files[0].name}})")
             page.locator('#medicalPosterShare').click()
             page.wait_for_function("window.__sharedFile === 'AVA-Medical.png'")
+            page.locator('#returnGuidedFlowBtn').click()
+            page.locator('#autonomyNo').click()
+            assert page.locator('#home').is_visible()
+            page.locator('[data-journey="emotional"]').click()
+            page.locator('[data-medical-branch="private"]').click()
+            page.locator('[data-private-choice="doctor"]').click()
+            page.locator('#nextBtn').click()
+            page.locator('[data-private-cost="pci"]').click()
+            page.locator('#nextBtn').click()
+            assert page.evaluate("state.medicalCostScenario") == 'pci'
+            page.locator('#nextBtn').click()
+            page.locator('#nextBtn').click()
+            assert page.locator('[data-hub-section="plans"]').is_visible()
             assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
             assert not errors, errors
-            page.locator('#medicalJourneyFinish').click()
-            assert page.locator('#home').is_visible()
             if width == 390:
                 page.evaluate('navigator.serviceWorker.ready')
                 page.reload(wait_until='domcontentloaded')
@@ -70,7 +85,7 @@ try:
                 context.set_offline(True)
                 page.reload(wait_until='domcontentloaded')
                 page.locator('[data-journey="emotional"]').click()
-                assert page.locator('#pageCard h2').inner_text() == '引發思考'
+                assert page.locator('[data-medical-branch]').count() == 2
             print('PASS emotional journey, PNG and viewport', width, height, flush=True)
             context.close()
         browser.close()

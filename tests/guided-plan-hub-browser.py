@@ -68,7 +68,7 @@ def run():
             # The actual canonical CSS, pinned to the inspected Mother checkout for repeatability.
             page.route('https://ivancww.github.io/avaplatform/design-system/*.css', lambda route: route.fulfill(path=str(MOTHER / 'design-system' / route.request.url.split('/')[-1]), content_type='text/css'))
             page.goto(f'http://127.0.0.1:{server.server_port}/', wait_until='networkidle')
-            page.locator('[data-journey="ready"]').click()
+            page.evaluate("startJourney('ready')")
             check(page.evaluate("journeyPages('ready').map(pageId)") == ['R01','R02','R03','R05','R07','R08','FINAL_SUMMARY'], 'Ready pages omit R04/R09 and count active pages')
             page.locator('[data-key="concern"]').click()
             page.locator('[data-key="no_medical"]').click()
@@ -189,7 +189,7 @@ def run():
                 {case_title:'disabled',enabled:false,verified:true,medical_cost:100,actual_reimbursement:80},
                 {case_title:'incomplete',enabled:true,verified:true,medical_cost:'',actual_reimbursement:''}];openPlanHub()}''')
             section(page,'claims')
-            check(page.locator('.claim-case h3').all_inner_texts()==['Synthetic verified A','Synthetic verified B'],'Hub displays all and only verified enabled real-case fixtures')
+            check(page.locator('.claim-case').count()==0 and page.get_by_text('你有公司醫療保障嗎？').is_visible(),'Hub presents the company medical question without the old case placeholder')
             page.evaluate('state.official.claimCases=[];state.answers.R02="company_medical";state.planVisibility={ELITE:true,WISE:true,FLEXI:true}')
             for name,width,height in [('ipad-landscape',1180,820),('ipad-portrait',820,1180),('honor-magic-v5-unfolded',795,720),('mobile',390,844),('boundary-650',650,900),('boundary-651',651,900),('boundary-1000',1000,900),('boundary-1001',1001,900)]:
                 page.set_viewport_size({'width':width,'height':height})
@@ -259,7 +259,7 @@ def check_visual(page,label):
     if page.locator('.company-reimbursement-bar').count():check_company_bar(page,label)
     if page.locator('.plan-hub-nav').count():
         nav=page.locator('.plan-hub-nav')
-        check(nav.locator(':scope > button').all_inner_texts()==['返回 Guided Flow','三個醫療計劃','保費參考','索償案例／索償示範'],label+' navigation order is Return, Plans, Premium, Claims in one container')
+        check(nav.locator(':scope > button').all_inner_texts()==['返回 Guided Flow','醫療索償例子','三個醫療計劃','保費參考'],label+' navigation order is Return, Claims, Plans, Premium in one container')
         check(page.locator('#returnGuidedFlowBtn').count()==1 and page.locator('.nav-actions #returnGuidedFlowBtn').count()==0,label+' has no separate return-button row')
         if page.viewport_size['width']>650:
             boxes=nav.locator(':scope > button').evaluate_all('es=>es.map(e=>({x:e.getBoundingClientRect().x,y:e.getBoundingClientRect().y}))')
