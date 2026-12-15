@@ -35,3 +35,5 @@
 .medical-projection-card{min-width:0}
 .medical-projection-range{font-size:clamp(16px,2.35vw,22px);font-weight:800;line-height:1.4;overflow-wrap:anywhere;white-space:normal;font-variant-numeric:tabular-nums}
 @media(max-width:650px){.medical-cost-projections{grid-template-columns:1fr}}
+
+.medical-scene-cards .option-card img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;margin-bottom:12px}
