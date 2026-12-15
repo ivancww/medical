@@ -114,9 +114,8 @@ def run():
             page.locator('#premiumVhis').check()
             page.locator('#premiumMode').select_option('monthly')
             section(page, 'claims')
-            check(page.locator('.empty-official').count() == 1 and '非真實個案' in page.locator('#pageCard').inner_text(), 'Empty real-case state appears only beside labelled simulation in Hub')
+            check('你有公司醫療保障嗎？' in page.locator('#pageCard').inner_text() and page.locator('.empty-official').count() == 0, 'Company coverage prompt replaces unpublished actual-claim placeholder')
             page.locator('#claimCostDirect').fill('120000')
-            page.locator('#eliteDeductible').select_option('16000')
             screenshot(page, 'ipad-landscape-claim-hub')
             # Remain in the Hub and on its section after a reload / SW-style resume.
             page.reload(wait_until='networkidle')
