@@ -49,6 +49,7 @@ try:
             assert page.locator('[data-medical-choice="consult"]').get_attribute('aria-pressed') == 'false'
             page.locator('#nextBtn').click()
             assert '公立醫療並不是全部有資助' in page.locator('#pageCard h2').inner_text()
+            page.wait_for_function("document.querySelectorAll('.medical-cost-cards img').length === 4 && Array.from(document.querySelectorAll('.medical-cost-cards img')).every(img => img.naturalWidth > 0)")
             page.locator('#nextBtn').click()
             page.wait_for_function("Array.from(document.querySelectorAll('.medical-scene-cards img')).length === 4 && Array.from(document.querySelectorAll('.medical-scene-cards img')).every(img => img.naturalWidth > 0)")
             page.locator('#autonomyYes').click()
@@ -71,6 +72,7 @@ try:
             page.wait_for_function("document.querySelectorAll('[data-private-choice] img').length === 4 && Array.from(document.querySelectorAll('[data-private-choice] img')).every(img => img.naturalWidth > 0)")
             page.locator('[data-private-choice="doctor"]').click()
             page.locator('#nextBtn').click()
+            page.wait_for_function("document.querySelectorAll('[data-private-cost] img').length === 3 && Array.from(document.querySelectorAll('[data-private-cost] img')).every(img => img.naturalWidth > 0)")
             page.locator('[data-private-cost="pci"]').click()
             page.locator('#nextBtn').click()
             assert page.evaluate("state.medicalCostScenario") == 'pci'
