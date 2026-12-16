@@ -89,6 +89,7 @@ try:
             page.locator('#companyCoverage').fill('50000')
             page.locator('#companyRate').fill('80')
             assert 'HK$40,000' in page.locator('.claim-flow__company').inner_text()
+            assert page.locator('#claimCostDirect').evaluate("input=>{const style=getComputedStyle(input),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');ctx.font=style.font;return ctx.measureText(input.value).width <= input.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)}")
             assert page.locator('.claim-result').count() == 2
             for card in page.locator('.claim-result').all():
                 assert card.locator('.claim-bar span').evaluate_all("xs=>xs.map(x=>x.className)") == ['company','plan','customer']
@@ -140,6 +141,8 @@ try:
                 context.set_offline(True)
                 page.reload(wait_until='domcontentloaded')
                 page.locator('[data-journey="emotional"]').click()
+                offline_back=page.locator('#backBtn').bounding_box()
+                assert offline_back and offline_back['width'] >= 44 and offline_back['height'] >= 44
                 assert page.locator('[data-medical-branch]').count() == 2
                 page.wait_for_function("Array.from(document.querySelectorAll('[data-medical-branch] img')).length === 2 && Array.from(document.querySelectorAll('[data-medical-branch] img')).every(img => img.naturalWidth > 0)")
                 page.locator('[data-medical-branch=public]').click()
