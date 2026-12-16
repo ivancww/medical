@@ -30,7 +30,9 @@ try:
             page.route('**/exec**', lambda route: route.fulfill(status=200, content_type='application/json', body=json.dumps({'status': 'success', **fixture.OFFICIAL})))
             page.route('https://ivancww.github.io/avaplatform/**', lambda route: route.abort())
             page.goto(f'http://127.0.0.1:{server.server_port}/', wait_until='domcontentloaded')
-            page.wait_for_function("typeof state !== 'undefined' && state.official !== null")
+            page.wait_for_function("typeof state !== 'undefined' && state.officialReadStatus === 'current' && navigator.serviceWorker.controller !== null")
+            page.wait_for_load_state('networkidle')
+            page.wait_for_function("typeof state !== 'undefined' && state.officialReadStatus === 'current'")
             page.locator('.app-header').wait_for(state='hidden')
             toggle_box = page.locator('#headerToggle').bounding_box()
             assert toggle_box and toggle_box['width'] >= 44 and toggle_box['height'] >= 44

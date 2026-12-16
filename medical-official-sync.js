@@ -19,7 +19,7 @@
     plan_id: "計劃識別碼", default_rate: "預設賠償比例", deductible_enabled: "啟用自付額", note: "備註", case_id: "個案識別碼", case_title: "個案標題", condition_name: "病症名稱", treatment_name: "治療名稱",
     medical_cost: "醫療費用", actual_reimbursement: "實際賠償", case_date: "個案日期", source_type: "資料來源類型", source_name: "資料來源名稱", source_url: "資料來源連結", verified: "已核實", setting_id: "設定識別碼",
     value: "設定值", start_date: "開始日期", end_date: "結束日期", config_key: "設定鍵值", config_value: "設定內容",
-    content_id: "內容識別碼", kind: "內容類型", image_url: "圖片連結", source_date: "資料日期", price_label: "參考費用", price_context: "費用類型及說明", route_target: "完成後導向（home、ready、notready）",
+    content_id: "內容識別碼", kind: "內容類型", image_url: "圖片連結", source_date: "資料日期", price_label: "參考費用", price_context: "費用類型及說明", route_target: "導向（public、private 或完成頁支援的內部路徑）",
     comparison_id: "比較記錄識別碼", item_key: "保障項目鍵值", item_name: "保障項目名稱", condition_state: "條件狀態", main_value: "主要保障值", sub_value: "補充說明", sort_order: "排序", notes: "內部備註"
   });
   const DATASETS = Object.freeze([
@@ -45,7 +45,7 @@
     if (def.key === "journeyContent") {
       const byKind = { page: ["title", "subtitle", "sort_order"], question: ["title", "subtitle", "sort_order"], card: ["title", "subtitle", "image_url", "enabled", "sort_order"], cost: ["title", "subtitle", "image_url", "source_name", "source_url", "source_date", "price_label", "price_context", "enabled", "sort_order"] };
       fields = [...(byKind[record?.kind] || [])];
-      if (record?.kind === "page" && record?.content_id === "M09") fields.push("route_target");
+      if ((record?.kind === "page" && record?.content_id === "M09") || (record?.kind === "card" && /^V14-M01-(public|private)$/.test(record?.content_id || ""))) fields.push("route_target");
     }
     return fields.filter(field => Object.prototype.hasOwnProperty.call(record || {}, field));
   }
