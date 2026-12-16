@@ -103,14 +103,14 @@ try:
             page.locator('#generateMedicalPosterBtn').click()
             poster=page.locator('#pageCard').inner_text()
             assert '靈活醫療計劃' in poster and 'HK$7,000' in poster and 'HK$6,300' in poster and '月繳' not in poster
-            page.evaluate("window.__posterDrawn=[];window.__originalFillText=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(text,...args){window.__posterDrawn.push(String(text));return window.__originalFillText.call(this,text,...args)}")
+            page.evaluate("() => { window.__posterDrawn=[];window.__originalFillText=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(text,...args){window.__posterDrawn.push(String(text));return window.__originalFillText.call(this,text,...args)}; }")
             with page.expect_download() as direct_poster:
                 page.locator('#medicalPosterSave').click()
             assert direct_poster.value.suggested_filename == 'AVA-Medical.png'
             drawn=page.evaluate('window.__posterDrawn')
             assert any('靈活醫療計劃' in line for line in drawn) and any('HK$7,000' in line for line in drawn) and any('HK$6,300' in line for line in drawn)
             assert not any('月繳' in line for line in drawn)
-            page.evaluate('CanvasRenderingContext2D.prototype.fillText=window.__originalFillText')
+            page.evaluate('() => { CanvasRenderingContext2D.prototype.fillText=window.__originalFillText; }')
             page.locator('#returnGuidedFlowBtn').click()
             assert page.locator('#home').is_visible()
             page.locator('[data-journey="emotional"]').click()
