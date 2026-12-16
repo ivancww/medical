@@ -1,0 +1,16 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const app=fs.readFileSync('app.js','utf8');
+const source=app.slice(app.indexOf('function journeyV140Record('),app.indexOf('function emotionalText('));
+const state={official:{journeyContent:[{content_id:'V14-P02',title:'更新標題',enabled:true},{content_id:'V14-P02-doctor',title:'醫生新名稱',subtitle:'說明',sort_order:4,enabled:true},{content_id:'V14-P02-time',title:'時間',sort_order:1,enabled:true},{content_id:'V14-P02-ward',title:'隱藏',enabled:false}]}};
+const ctx={state,isEnabled:x=>x?.enabled===undefined||x.enabled===true||String(x.enabled).toUpperCase()==='TRUE'};vm.createContext(ctx);vm.runInContext(source,ctx);
+assert.equal(ctx.journeyV140Record('P02').title,'更新標題');
+let rows=ctx.journeyV140Choices('P02',[['doctor','醫生'],['time','時間'],['treatment','治療'],['ward','病房']]);
+assert.deepEqual(Array.from(rows,x=>x.key),['time','treatment','doctor']);
+assert.equal(rows[2].subtitle,'說明');
+state.official=null;rows=ctx.journeyV140Choices('P02',[['doctor','醫生']]);assert.equal(rows[0].title,'醫生');
+console.log('V1.4 page and private scenario content supports official edits, ordering, enabled status and offline defaults');
+const sync=fs.readFileSync('medical-official-sync.js','utf8');const editor=sync.slice(sync.indexOf('  function editableFields('),sync.indexOf('  function fieldLabel('));const admin={};vm.createContext(admin);vm.runInContext(editor,admin);
+const def={key:'journeyContent',fields:[]};const branch={kind:'card',content_id:'V14-M01-public',title:'公立',subtitle:'',image_url:'',enabled:true,sort_order:1,route_target:'public'};
+const branchFields=Array.from(admin.editableFields(branch,def));assert(branchFields.includes('route_target'));assert(!branchFields.includes('enabled'));
+const cost={kind:'cost',content_id:'V14-M03-cancer-targeted',title:'標靶',subtitle:'',image_url:'',source_name:'來源',source_url:'https://example.com',source_date:'',price_label:'每月',price_context:'',enabled:true,sort_order:1};const fields=Array.from(admin.editableFields(cost,def));assert(fields.includes('price_label'));assert(!fields.includes('image_url'));assert(!fields.includes('source_date'));
+console.log('Admin exposes the supported routing and drug-detail fields');

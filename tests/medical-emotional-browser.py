@@ -8,6 +8,11 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+def screenshot(page, name, width):
+    destination=os.environ.get('MEDICAL_QA_SCREENSHOTS')
+    if destination:
+        Path(destination).mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=str(Path(destination)/f'v140-{name}-{width}.png'), full_page=True)
 spec = importlib.util.spec_from_file_location('medical_fixture', ROOT / 'tests/ready-product-browser.py')
 fixture = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(fixture)
@@ -16,7 +21,7 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 try:
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None, args=['--no-sandbox'])
-        for width, height in [(390, 844), (768, 1024), (1100, 800)]:
+        for width, height in [(390, 844), (402, 900), (820, 1180), (1180, 820), (795, 720)]:
             context = browser.new_context(viewport={'width': width, 'height': height}, accept_downloads=True)
             context.add_init_script("localStorage.setItem('ava.medical.official.v1'," + json.dumps(json.dumps(fixture.OFFICIAL, ensure_ascii=False)) + ");")
             page = context.new_page()
@@ -25,30 +30,48 @@ try:
             page.route('**/exec**', lambda route: route.fulfill(status=200, content_type='application/json', body=json.dumps({'status': 'success', **fixture.OFFICIAL})))
             page.route('https://ivancww.github.io/avaplatform/**', lambda route: route.abort())
             page.goto(f'http://127.0.0.1:{server.server_port}/', wait_until='domcontentloaded')
-            page.wait_for_function("typeof state !== 'undefined' && state.official !== null")
-            assert page.locator('.app-header').is_hidden()
+            page.wait_for_function("typeof state !== 'undefined' && state.officialReadStatus === 'current' && navigator.serviceWorker.controller !== null")
+            page.wait_for_load_state('networkidle')
+            page.wait_for_function("typeof state !== 'undefined' && state.officialReadStatus === 'current'")
+            page.locator('.app-header').wait_for(state='hidden')
             toggle_box = page.locator('#headerToggle').bounding_box()
             assert toggle_box and toggle_box['width'] >= 44 and toggle_box['height'] >= 44
             page.locator('#headerToggle').click()
-            assert page.locator('.app-header').is_visible()
+            page.locator('.app-header').wait_for(state='visible')
             assert page.locator('.app-header a').is_visible()
             page.locator('#headerToggle').click()
-            assert page.locator('.app-header').is_hidden()
+            page.locator('.app-header').wait_for(state='hidden')
             page.locator('#headerToggle').click()
             page.evaluate("setMode('presentation')")
-            assert page.locator('.app-header').is_hidden()
+            page.locator('.app-header').wait_for(state='hidden')
             page.evaluate("setMode('use')")
             page.locator('[data-journey="emotional"]').click()
             assert page.evaluate("Boolean(document.querySelector('#pageCard').compareDocumentPosition(document.querySelector('#viewPlansBtn')) & Node.DOCUMENT_POSITION_FOLLOWING)")
-            assert page.locator('#pageCard h2').inner_text() == '引發思考'
-            page.locator('#nextBtn').click()
+            assert page.locator('[data-medical-branch]').count() == 2
+            assert page.locator('#nextBtn').is_hidden()
+            page.evaluate("window.__originalJourneyContent=state.official.journeyContent;state.official.journeyContent=[{content_id:'V14-M01-public',title:'公立醫療',route_target:'private'},{content_id:'V14-M01-private',title:'私人醫療',route_target:'private'}];renderPage()")
+            assert page.locator('[data-medical-branch=public]').count() == 1 and page.locator('[data-medical-branch=private]').count() == 1
+            page.evaluate("state.official.journeyContent=window.__originalJourneyContent;renderPage()")
+            screenshot(page,'branch-choice',width)
+            page.locator('[data-medical-branch="public"]').click()
+            assert '公立醫療主要由醫療系統' in page.locator('#pageCard h2').inner_text()
+            page.wait_for_function("document.querySelectorAll('.medical-scene-cards img').length === 4 && Array.from(document.querySelectorAll('.medical-scene-cards img')).every(img => img.naturalWidth > 0)")
+            assert '示意圖' in page.locator('[data-medical-choice=ward]').inner_text()
+            screenshot(page,'public-arrangements',width)
             page.locator('[data-medical-choice="consult"]').click()
             assert page.locator('[data-medical-choice="consult"]').get_attribute('aria-pressed') == 'true'
             page.locator('[data-medical-choice="consult"]').click()
             assert page.locator('[data-medical-choice="consult"]').get_attribute('aria-pressed') == 'false'
-            for _ in range(7):
-                page.locator('#nextBtn').click()
-            assert page.locator('#pageCard h2').inner_text() == '個人化保障 Poster'
+            page.locator('#nextBtn').click()
+            assert '公立醫療並不是全部有資助' in page.locator('#pageCard h2').inner_text()
+            page.wait_for_function("document.querySelectorAll('.medical-cost-cards img').length === 4 && Array.from(document.querySelectorAll('.medical-cost-cards img')).every(img => img.naturalWidth > 0)")
+            screenshot(page,'public-expenses',width)
+            page.locator('#nextBtn').click()
+            page.wait_for_function("Array.from(document.querySelectorAll('.medical-scene-cards img')).length === 4 && Array.from(document.querySelectorAll('.medical-scene-cards img')).every(img => img.naturalWidth > 0)")
+            page.locator('#autonomyYes').click()
+            page.locator('[data-hub-section="premiums"]').click()
+            page.locator('#generateMedicalPosterBtn').click()
+            screenshot(page,'poster',width)
             with page.expect_download() as downloaded:
                 page.locator('#medicalPosterSave').click()
             assert downloaded.value.suggested_filename == 'AVA-Medical.png'
@@ -58,10 +81,63 @@ try:
             page.evaluate("Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true}); Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.__sharedFile=data.files[0].name}})")
             page.locator('#medicalPosterShare').click()
             page.wait_for_function("window.__sharedFile === 'AVA-Medical.png'")
+            page.locator('#returnGuidedFlowBtn').click()
+            page.locator('#autonomyNo').click()
+            assert page.locator('#home').is_visible()
+            page.locator('#directPlansBtn').click()
+            assert page.locator('#viewPlansBtn').is_hidden() and page.locator('#nextBtn').is_hidden()
+            page.locator('#backBtn').click()
+            assert page.locator('#home').is_visible()
+            page.locator('#directPlansBtn').click()
+            page.locator('[data-hub-section=claims]').click()
+            page.locator('[data-company-choice=yes]').click()
+            page.locator('#companyCoverage').fill('50000')
+            page.locator('#companyRate').fill('80')
+            assert 'HK$40,000' in page.locator('.claim-flow__company').inner_text()
+            assert page.locator('#claimCostDirect').evaluate("input=>{const style=getComputedStyle(input),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');ctx.font=style.font;return ctx.measureText(input.value).width <= input.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)}")
+            assert page.locator('.claim-result').count() == 2
+            for card in page.locator('.claim-result').all():
+                assert card.locator('.claim-bar span').evaluate_all("xs=>xs.map(x=>x.className)") == ['company','plan','customer']
+                assert 'HK$40,000' in card.locator('.claim-bar-labels').inner_text()
+            screenshot(page,'claim-comparison',width)
+            page.locator('[data-hub-section=plans]').click()
+            page.locator('[data-plan-id=ELITE]').uncheck()
+            page.locator('[data-plan-id=WISE]').uncheck()
+            page.locator('[data-hub-section=premiums]').click()
+            page.locator('#premiumAge').fill('35')
+            page.locator('#premiumAge').dispatch_event('change')
+            assert page.locator('[data-product-id=FLEXI].premium-result').get_attribute('aria-pressed') == 'true'
+            page.locator('#generateMedicalPosterBtn').click()
+            poster=page.locator('#pageCard').inner_text()
+            assert '靈活醫療計劃' in poster and 'HK$7,000' in poster and 'HK$6,300' in poster and '月繳' not in poster
+            page.evaluate("() => { window.__posterDrawn=[];window.__originalFillText=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(text,...args){window.__posterDrawn.push(String(text));return window.__originalFillText.call(this,text,...args)}; }")
+            with page.expect_download() as direct_poster:
+                page.locator('#medicalPosterSave').click()
+            assert direct_poster.value.suggested_filename == 'AVA-Medical.png'
+            drawn=page.evaluate('window.__posterDrawn')
+            assert any('靈活醫療計劃' in line for line in drawn) and any('HK$7,000' in line for line in drawn) and any('HK$6,300' in line for line in drawn)
+            assert not any('月繳' in line for line in drawn)
+            page.evaluate('() => { CanvasRenderingContext2D.prototype.fillText=window.__originalFillText; }')
+            page.locator('#returnGuidedFlowBtn').click()
+            assert page.locator('#home').is_visible()
+            page.locator('[data-journey="emotional"]').click()
+            page.locator('[data-medical-branch="private"]').click()
+            page.wait_for_function("document.querySelectorAll('[data-private-choice] img').length === 4 && Array.from(document.querySelectorAll('[data-private-choice] img')).every(img => img.naturalWidth > 0)")
+            screenshot(page,'private-reasons',width)
+            page.locator('[data-private-choice="doctor"]').click()
+            page.locator('#nextBtn').click()
+            page.wait_for_function("document.querySelectorAll('[data-private-cost] img').length === 3 && Array.from(document.querySelectorAll('[data-private-cost] img')).every(img => img.naturalWidth > 0)")
+            screenshot(page,'private-expenses',width)
+            page.locator('[data-private-cost="pci"]').click()
+            page.locator('#nextBtn').click()
+            assert page.evaluate("state.medicalCostScenario") == 'pci'
+            page.locator('#nextBtn').click()
+            page.wait_for_function("document.querySelectorAll('[data-private-choice] img').length === 3 && Array.from(document.querySelectorAll('[data-private-choice] img')).every(img => img.naturalWidth > 0)")
+            screenshot(page,'financial-impact',width)
+            page.locator('#nextBtn').click()
+            assert page.locator('[data-hub-section="plans"]').is_visible()
             assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
             assert not errors, errors
-            page.locator('#medicalJourneyFinish').click()
-            assert page.locator('#home').is_visible()
             if width == 390:
                 page.evaluate('navigator.serviceWorker.ready')
                 page.reload(wait_until='domcontentloaded')
@@ -70,7 +146,27 @@ try:
                 context.set_offline(True)
                 page.reload(wait_until='domcontentloaded')
                 page.locator('[data-journey="emotional"]').click()
-                assert page.locator('#pageCard h2').inner_text() == '引發思考'
+                offline_back=page.locator('#backBtn').bounding_box()
+                assert offline_back and offline_back['width'] >= 44 and offline_back['height'] >= 44
+                assert page.locator('[data-medical-branch]').count() == 2
+                page.wait_for_function("Array.from(document.querySelectorAll('[data-medical-branch] img')).length === 2 && Array.from(document.querySelectorAll('[data-medical-branch] img')).every(img => img.naturalWidth > 0)")
+                page.locator('[data-medical-branch=public]').click()
+                page.wait_for_function("document.querySelectorAll('.medical-scene-cards img').length === 4 && Array.from(document.querySelectorAll('.medical-scene-cards img')).every(img => img.naturalWidth > 0)")
+                page.locator('#nextBtn').click()
+                page.wait_for_function("document.querySelectorAll('.medical-cost-cards img').length === 4 && Array.from(document.querySelectorAll('.medical-cost-cards img')).every(img => img.naturalWidth > 0)")
+                page.locator('#nextBtn').click()
+                page.wait_for_function("document.querySelectorAll('.medical-scene-cards img').length === 4 && Array.from(document.querySelectorAll('.medical-scene-cards img')).every(img => img.naturalWidth > 0)")
+                page.locator('#autonomyNo').click()
+                page.locator('[data-journey=emotional]').click()
+                page.locator('[data-medical-branch=private]').click()
+                page.wait_for_function("document.querySelectorAll('[data-private-choice] img').length === 4 && Array.from(document.querySelectorAll('[data-private-choice] img')).every(img => img.naturalWidth > 0)")
+                page.evaluate("state.official.journeyContent=[{content_id:'V14-P02-doctor',title:'希望選擇合適醫生',image_url:'https://example.invalid/unavailable.webp',enabled:true}];renderPage()")
+                page.wait_for_function("document.querySelector('[data-private-choice=doctor] img')?.getAttribute('src') === './assets/journey/private-consult.webp' && document.querySelector('[data-private-choice=doctor] img').naturalWidth > 0")
+                page.locator('#nextBtn').click()
+                page.wait_for_function("document.querySelectorAll('[data-private-cost] img').length === 3 && Array.from(document.querySelectorAll('[data-private-cost] img')).every(img => img.naturalWidth > 0)")
+                page.locator('#nextBtn').click()
+                page.locator('#nextBtn').click()
+                page.wait_for_function("document.querySelectorAll('[data-private-choice] img').length === 3 && Array.from(document.querySelectorAll('[data-private-choice] img')).every(img => img.naturalWidth > 0)")
             print('PASS emotional journey, PNG and viewport', width, height, flush=True)
             context.close()
         browser.close()

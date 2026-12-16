@@ -44,3 +44,20 @@
 
 /* Frontend only: preserve the original header when expanded. */
 .medical-header-toggle{display:block;margin:0 auto;padding:2px 18px;min-height:44px;min-width:44px;border:0;background:transparent;color:inherit;font-size:20px;cursor:pointer;line-height:1}.medical-header-toggle[hidden],.app-header[hidden]{display:none!important}
+
+.medical-cost-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.medical-cost-cards>*{min-width:0;overflow-wrap:anywhere}
+
+.journey-picture-card img,.options [data-private-choice] img,.options [data-private-cost] img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;margin-bottom:12px}
+
+/* The canonical AVA stylesheet takes precedence when available; these values
+   keep the controls usable if an installed app is opened without a network. */
+@layer medical-offline-fallback {
+  .ava-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:44px; min-height:44px; padding:8px 16px; border:1px solid transparent; border-radius:12px; font:inherit; font-weight:700; line-height:1.25; text-align:center; text-decoration:none; overflow-wrap:anywhere; cursor:pointer; color:#172033; background:#fff; }
+  .ava-button--secondary { color:#475569; border-color:#cbd5e1; }
+  .ava-button--primary { color:#fff; background:#1e3a8a; }
+  .ava-button:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
+}
+.medical-cost-cards summary strong,.medical-cost-cards summary b { display:block; }
+.medical-cost-cards summary b { margin-top:5px; color:#1e3a8a; }
+.medical-cost-cards > details { padding:12px; border:1px solid #dbe3ef; border-radius:14px; background:#fff; }
+.ava-button[hidden] { display:none !important; }
