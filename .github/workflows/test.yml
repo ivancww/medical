@@ -185,6 +185,7 @@ jobs:
           MEDICAL_LIVE_OFFICIAL_PATH: ${{ runner.temp }}/medical-official.json
         run: |
           curl -fsSL --retry 2 --max-time 20 "https://script.google.com/macros/s/AKfycbzOOtrQy-LfaMlTuLhJJD0ibfSuns4mkF4rWhn6BBTekb09O_UG9-aYH-JGMDZ1lekejw/exec" -o "$MEDICAL_LIVE_OFFICIAL_PATH"
+          node tests/medical-live-journey-content.js
           python tests/plan-comparison-pipeline-browser.py
       - name: Save browser screenshots
         if: always()

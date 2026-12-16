@@ -8,6 +8,11 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+def screenshot(page, name, width):
+    destination=os.environ.get('MEDICAL_QA_SCREENSHOTS')
+    if destination:
+        Path(destination).mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=str(Path(destination)/f'v140-{name}-{width}.png'), full_page=True)
 spec = importlib.util.spec_from_file_location('medical_fixture', ROOT / 'tests/ready-product-browser.py')
 fixture = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(fixture)
@@ -41,8 +46,10 @@ try:
             page.locator('[data-journey="emotional"]').click()
             assert page.evaluate("Boolean(document.querySelector('#pageCard').compareDocumentPosition(document.querySelector('#viewPlansBtn')) & Node.DOCUMENT_POSITION_FOLLOWING)")
             assert page.locator('[data-medical-branch]').count() == 2
+            screenshot(page,'branch-choice',width)
             page.locator('[data-medical-branch="public"]').click()
             assert '公立醫療主要由醫療系統' in page.locator('#pageCard h2').inner_text()
+            screenshot(page,'public-arrangements',width)
             page.locator('[data-medical-choice="consult"]').click()
             assert page.locator('[data-medical-choice="consult"]').get_attribute('aria-pressed') == 'true'
             page.locator('[data-medical-choice="consult"]').click()
@@ -50,11 +57,13 @@ try:
             page.locator('#nextBtn').click()
             assert '公立醫療並不是全部有資助' in page.locator('#pageCard h2').inner_text()
             page.wait_for_function("document.querySelectorAll('.medical-cost-cards img').length === 4 && Array.from(document.querySelectorAll('.medical-cost-cards img')).every(img => img.naturalWidth > 0)")
+            screenshot(page,'public-expenses',width)
             page.locator('#nextBtn').click()
             page.wait_for_function("Array.from(document.querySelectorAll('.medical-scene-cards img')).length === 4 && Array.from(document.querySelectorAll('.medical-scene-cards img')).every(img => img.naturalWidth > 0)")
             page.locator('#autonomyYes').click()
             page.locator('[data-hub-section="premiums"]').click()
             page.locator('#generateMedicalPosterBtn').click()
+            screenshot(page,'poster',width)
             with page.expect_download() as downloaded:
                 page.locator('#medicalPosterSave').click()
             assert downloaded.value.suggested_filename == 'AVA-Medical.png'
@@ -70,14 +79,17 @@ try:
             page.locator('[data-journey="emotional"]').click()
             page.locator('[data-medical-branch="private"]').click()
             page.wait_for_function("document.querySelectorAll('[data-private-choice] img').length === 4 && Array.from(document.querySelectorAll('[data-private-choice] img')).every(img => img.naturalWidth > 0)")
+            screenshot(page,'private-reasons',width)
             page.locator('[data-private-choice="doctor"]').click()
             page.locator('#nextBtn').click()
             page.wait_for_function("document.querySelectorAll('[data-private-cost] img').length === 3 && Array.from(document.querySelectorAll('[data-private-cost] img')).every(img => img.naturalWidth > 0)")
+            screenshot(page,'private-expenses',width)
             page.locator('[data-private-cost="pci"]').click()
             page.locator('#nextBtn').click()
             assert page.evaluate("state.medicalCostScenario") == 'pci'
             page.locator('#nextBtn').click()
             page.wait_for_function("document.querySelectorAll('[data-private-choice] img').length === 3 && Array.from(document.querySelectorAll('[data-private-choice] img')).every(img => img.naturalWidth > 0)")
+            screenshot(page,'financial-impact',width)
             page.locator('#nextBtn').click()
             assert page.locator('[data-hub-section="plans"]').is_visible()
             assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
