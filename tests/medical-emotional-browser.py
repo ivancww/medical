@@ -67,6 +67,7 @@ try:
             assert page.locator('#home').is_visible()
             page.locator('[data-journey="emotional"]').click()
             page.locator('[data-medical-branch="private"]').click()
+            page.wait_for_function("document.querySelector('[data-private-choice=doctor] img')?.naturalWidth > 0")
             page.locator('[data-private-choice="doctor"]').click()
             page.locator('#nextBtn').click()
             page.locator('[data-private-cost="pci"]').click()
@@ -86,6 +87,9 @@ try:
                 page.reload(wait_until='domcontentloaded')
                 page.locator('[data-journey="emotional"]').click()
                 assert page.locator('[data-medical-branch]').count() == 2
+                page.wait_for_function("document.querySelector('[data-medical-branch=private] img')?.naturalWidth > 0")
+                page.locator('[data-medical-branch=private]').click()
+                page.wait_for_function("document.querySelector('[data-private-choice=doctor] img')?.naturalWidth > 0")
             print('PASS emotional journey, PNG and viewport', width, height, flush=True)
             context.close()
         browser.close()
