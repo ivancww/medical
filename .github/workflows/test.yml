@@ -136,6 +136,7 @@ jobs:
           node tests/medical-firebase-auth-regression.js
           node tests/medical-firebase-architecture-regression.js
           node tests/medical-v140-branch-regression.js
+          node tests/medical-v140-content-regression.js
           node tests/medical-emotional-journey-regression.js
           node tests/medical-emotional-cost-sync-regression.js
           node tests/medical-poster-premium-regression.js
