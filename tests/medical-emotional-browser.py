@@ -48,6 +48,9 @@ try:
             page.locator('[data-journey="emotional"]').click()
             assert page.evaluate("Boolean(document.querySelector('#pageCard').compareDocumentPosition(document.querySelector('#viewPlansBtn')) & Node.DOCUMENT_POSITION_FOLLOWING)")
             assert page.locator('[data-medical-branch]').count() == 2
+            page.evaluate("window.__originalJourneyContent=state.official.journeyContent;state.official.journeyContent=[{content_id:'V14-M01-public',title:'公立醫療',route_target:'private'},{content_id:'V14-M01-private',title:'私人醫療',route_target:'private'}];renderPage()")
+            assert page.locator('[data-medical-branch=public]').count() == 1 and page.locator('[data-medical-branch=private]').count() == 1
+            page.evaluate("state.official.journeyContent=window.__originalJourneyContent;renderPage()")
             screenshot(page,'branch-choice',width)
             page.locator('[data-medical-branch="public"]').click()
             assert '公立醫療主要由醫療系統' in page.locator('#pageCard h2').inner_text()
@@ -78,6 +81,21 @@ try:
             page.wait_for_function("window.__sharedFile === 'AVA-Medical.png'")
             page.locator('#returnGuidedFlowBtn').click()
             page.locator('#autonomyNo').click()
+            assert page.locator('#home').is_visible()
+            page.locator('#directPlansBtn').click()
+            page.locator('[data-plan-id=ELITE]').uncheck()
+            page.locator('[data-plan-id=WISE]').uncheck()
+            page.locator('[data-hub-section=premiums]').click()
+            page.locator('#premiumAge').fill('35')
+            page.locator('#premiumAge').dispatch_event('change')
+            assert page.locator('[data-product-id=FLEXI].premium-result').get_attribute('aria-pressed') == 'true'
+            page.locator('#generateMedicalPosterBtn').click()
+            poster=page.locator('#pageCard').inner_text()
+            assert '靈活醫療計劃' in poster and 'HK$7,000' in poster and 'HK$6,300' in poster and '月繳' not in poster
+            with page.expect_download() as direct_poster:
+                page.locator('#medicalPosterSave').click()
+            assert direct_poster.value.suggested_filename == 'AVA-Medical.png'
+            page.locator('#returnGuidedFlowBtn').click()
             assert page.locator('#home').is_visible()
             page.locator('[data-journey="emotional"]').click()
             page.locator('[data-medical-branch="private"]').click()
