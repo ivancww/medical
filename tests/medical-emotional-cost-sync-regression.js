@@ -10,7 +10,7 @@ const fallback = context.medicalExpenseBlock();assert.match(fallback,/HK\$30,000
 context.state.official.journeyContent=[{page_id:'M03',kind:'cost',content_id:'M03-heart',enabled:true,title:'新版心臟資料',price_label:'修訂價格',price_context:'只是示例',source_url:'javascript:alert(1)',source_name:'危險',sort_order:2},{page_id:'M03',kind:'cost',content_id:'M03-brain',enabled:false,title:'不顯示',sort_order:1}];
 const updated=context.medicalExpenseBlock();assert.match(updated,/新版心臟資料/);assert.match(updated,/修訂價格/);assert.doesNotMatch(updated,/不顯示|javascript:/);assert.doesNotMatch(updated,/HK\$30,000–90,000/);
 console.log('Medical expense cards use published Sheet values, honour disabled records, and reject unsafe links');
-context.MEDICAL_SCENES={M02:[['consult','診症'],['ward','住院']]};context.state.answers={M02:['consult']};
+context.journeyDefaultImage=()=>'';context.journeyImage=()=>'';context.MEDICAL_SCENES={M02:[['consult','診症'],['ward','住院']]};context.state.answers={M02:['consult']};
 const sceneSource=app.slice(app.indexOf('function medicalSceneBlock(id){'), app.indexOf('function medicalExpenseBlock(){'));
 vm.runInContext(sceneSource,context);context.state.official.journeyContent=[{content_id:'M02-consult',page_id:'M02',kind:'card',title:'更新診症',subtitle:'說明',image_url:'https://example.com/photo.jpg',enabled:true,sort_order:2},{content_id:'M02-ward',page_id:'M02',kind:'card',title:'隱藏',enabled:false,sort_order:1}];
 const scene=context.medicalSceneBlock('M02');assert.match(scene,/更新診症/);assert.match(scene,/example.com\/photo.jpg/);assert.match(scene,/aria-pressed="true"/);assert.doesNotMatch(scene,/隱藏/);
