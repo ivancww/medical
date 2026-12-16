@@ -107,6 +107,34 @@ def run():
                 page.locator('[data-medical-branch=private]').click()
                 check(journey_rows['V14-P02-doctor']['title'] in page.locator('[data-private-choice=doctor]').inner_text(),device+' uses the live private card content')
                 context.close()
+            context,page,requests=case(None,payload)
+            row_index=page.evaluate("MedicalOfficialSync.rows(state.official,'journeyContent').findIndex(row=>row.content_id==='V14-P02-doctor')")
+            check(row_index>=0,'Live snapshot has the private doctor card for the Admin replay')
+            page.evaluate("""() => {
+              window.__realAdminAuth=window.MedicalAdminAuth;
+              window.MedicalAdminAuth={hasSession:()=>true,authorizedRequest:async request=>{
+                window.__syntheticAdminRequest=structuredClone(request);
+                const next=structuredClone(state.official), rows=next.adminDatasets.journeyContent;
+                Object.assign(rows.find(row=>row.content_id===request.body.recordId),request.body.changes);
+                next.journeyContent=structuredClone(rows);next.revision='b'.repeat(64);
+                return {success:true,dataset:request.body.dataset,recordId:request.body.recordId,revision:next.revision,data:next};
+              }};
+              const panel=document.createElement('div');panel.id='synthetic-admin-replay';document.body.appendChild(panel);
+              window.__syntheticAdmin=MedicalOfficialSync.mount({state,panel,onOfficialChanged:()=>{}});
+              window.__syntheticAdmin.select('journeyContent');
+            }""")
+            panel=page.locator('#synthetic-admin-replay')
+            panel.locator('[data-record-select=journeyContent]').select_option(str(row_index))
+            article=panel.locator('[data-sync-domain=journeyContent] article:not([hidden])')
+            article.locator('[data-field=title]').fill('Synthetic published doctor choice')
+            article.locator('[data-save-record]').click()
+            panel.get_by_text('已儲存並同步',exact=False).wait_for()
+            check(page.evaluate("window.__syntheticAdminRequest.body.recordId")=='V14-P02-doctor','Admin submits the selected Official record')
+            page.evaluate("startJourney('emotional')")
+            page.locator('[data-medical-branch=private]').click()
+            check('Synthetic published doctor choice' in page.locator('[data-private-choice=doctor]').inner_text(),'Confirmed synthetic Admin readback updates the customer card')
+            page.evaluate("window.MedicalAdminAuth=window.__realAdminAuth;document.querySelector('#synthetic-admin-replay').remove()")
+            context.close()
         else:print('LIVE UI replay NOT TESTED: no captured live payload supplied',flush=True)
         check(not errors,'No browser JavaScript errors')
         print(f'{CHECKS} Plan Comparison browser checks PASS',flush=True)
