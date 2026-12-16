@@ -55,6 +55,7 @@ try:
             page.locator('[data-medical-branch="public"]').click()
             assert '公立醫療主要由醫療系統' in page.locator('#pageCard h2').inner_text()
             page.wait_for_function("document.querySelectorAll('.medical-scene-cards img').length === 4 && Array.from(document.querySelectorAll('.medical-scene-cards img')).every(img => img.naturalWidth > 0)")
+            assert '病房入口' in page.locator('[data-medical-choice=ward]').inner_text()
             screenshot(page,'public-arrangements',width)
             page.locator('[data-medical-choice="consult"]').click()
             assert page.locator('[data-medical-choice="consult"]').get_attribute('aria-pressed') == 'true'
