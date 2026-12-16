@@ -70,3 +70,5 @@
 .company-bar-amounts { direction: ltr; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
 .company-bar-amounts > span { min-width: 0; overflow-wrap: anywhere; }
 .company-bar-amounts > span:last-child { text-align: right; }
+
+.claim-bar .company { background: #ede9fe; }

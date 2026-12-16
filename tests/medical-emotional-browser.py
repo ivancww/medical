@@ -83,6 +83,17 @@ try:
             page.locator('#autonomyNo').click()
             assert page.locator('#home').is_visible()
             page.locator('#directPlansBtn').click()
+            page.locator('[data-hub-section=claims]').click()
+            page.locator('[data-company-choice=yes]').click()
+            page.locator('#companyCoverage').fill('50000')
+            page.locator('#companyRate').fill('80')
+            assert 'HK$40,000' in page.locator('.claim-flow__company').inner_text()
+            assert page.locator('.claim-result').count() == 2
+            for card in page.locator('.claim-result').all():
+                assert card.locator('.claim-bar span').evaluate_all("xs=>xs.map(x=>x.className)") == ['company','plan','customer']
+                assert 'HK$40,000' in card.locator('.claim-bar-labels').inner_text()
+            screenshot(page,'claim-comparison',width)
+            page.locator('[data-hub-section=plans]').click()
             page.locator('[data-plan-id=ELITE]').uncheck()
             page.locator('[data-plan-id=WISE]').uncheck()
             page.locator('[data-hub-section=premiums]').click()
