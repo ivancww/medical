@@ -31,11 +31,11 @@ assert.match(sync, /sdk-import/);
 assert.doesNotMatch(sync, /admin-proof/);
 assert.match(sync, /object-verification/);
 assert.match(sync, /Firebase SDK 載入失敗/);
-assert.match(index, /medical-firebase-bootstrap\.js\?v=1\.4\.0/);
-assert.match(index, /medical-firebase\.js\?v=1\.4\.0/);
-assert.match(sw, /medical-firebase-bootstrap\.js\?v=1\.4\.0/);
-assert.match(sw, /medical-firebase\.js\?v=1\.4\.0/);
-assert.match(sw, /medical-firebase-module\.js\?v=1\.4\.0/);
+assert.match(index, /medical-firebase-bootstrap\.js\?v=1\.4\.1/);
+assert.match(index, /medical-firebase\.js\?v=1\.4\.1/);
+assert.match(sw, /medical-firebase-bootstrap\.js\?v=1\.4\.1/);
+assert.match(sw, /medical-firebase\.js\?v=1\.4\.1/);
+assert.match(sw, /medical-firebase-module\.js\?v=1\.4\.1/);
 assert.match(fs.readFileSync('firebase/storage.rules', 'utf8'), /match \/medical\/official\/brochures\/\{allPaths=\*\*\}/);
 assert.doesNotMatch(index, /1\.2\.3/);
 assert.doesNotMatch(sw, /1\.2\.3/);
@@ -44,7 +44,7 @@ const nodes = new Map();
 const fakeNode = () => ({ hidden: false, textContent: '', innerHTML: '', dataset: {}, className: '', setAttribute() {}, addEventListener() {} });
 const context = {
   window: {
-    AVA_MEDICAL_VERSION: 'v1.4.0',
+    AVA_MEDICAL_VERSION: 'v1.4.1',
     AVA_MEDICAL_BUILD: 'test',
     AVAMedicalProductData: {
       getProductData: () => [

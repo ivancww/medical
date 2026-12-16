@@ -21,12 +21,15 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 try:
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None, args=['--no-sandbox'])
-        for width, height in [(390, 844), (402, 900), (820, 1180), (1180, 820), (795, 720)]:
+        for width, height in [(390, 844), (402, 900), (768, 1024), (820, 1180), (1024, 768), (1180, 820), (795, 720)]:
             context = browser.new_context(viewport={'width': width, 'height': height}, accept_downloads=True)
             context.add_init_script("localStorage.setItem('ava.medical.official.v1'," + json.dumps(json.dumps(fixture.OFFICIAL, ensure_ascii=False)) + ");")
             page = context.new_page()
             errors = []
             page.on('pageerror', lambda error: errors.append(str(error)))
+            mother = Path(os.environ.get('AVA_MOTHER_ROOT', ROOT.parent / 'avaplatform'))
+            if (mother / 'design-system' / 'tokens.css').exists():
+                page.route('https://ivancww.github.io/avaplatform/design-system/*.css', lambda route: route.fulfill(path=str(mother / 'design-system' / route.request.url.split('/')[-1]), content_type='text/css'))
             page.route('**/exec**', lambda route: route.fulfill(status=200, content_type='application/json', body=json.dumps({'status': 'success', **fixture.OFFICIAL})))
             page.route('https://ivancww.github.io/avaplatform/**', lambda route: route.abort())
             page.goto(f'http://127.0.0.1:{server.server_port}/', wait_until='domcontentloaded')
@@ -58,6 +61,9 @@ try:
             page.wait_for_function("document.querySelectorAll('.medical-scene-cards img').length === 4 && Array.from(document.querySelectorAll('.medical-scene-cards img')).every(img => img.naturalWidth > 0)")
             assert '示意圖' in page.locator('[data-medical-choice=ward]').inner_text()
             screenshot(page,'public-arrangements',width)
+            if width >= 768:
+                print('LAYOUT', width, height, 'M02', page.evaluate('({height:document.documentElement.scrollHeight, width:document.documentElement.scrollWidth})'), flush=True)
+
             page.locator('[data-medical-choice="consult"]').click()
             assert page.locator('[data-medical-choice="consult"]').get_attribute('aria-pressed') == 'true'
             page.locator('[data-medical-choice="consult"]').click()
@@ -65,7 +71,15 @@ try:
             page.locator('#nextBtn').click()
             assert '公立醫療並不是全部有資助' in page.locator('#pageCard h2').inner_text()
             page.wait_for_function("document.querySelectorAll('.medical-cost-cards img').length === 4 && Array.from(document.querySelectorAll('.medical-cost-cards img')).every(img => img.naturalWidth > 0)")
+            assert page.locator('.medical-cost-cards details').count() == 1
+            assert '癌症治療' in page.locator('.medical-cost-cards details summary').inner_text()
+            page.locator('.medical-cost-cards details summary').click()
+            assert page.locator('.medical-cost-cards details[open]').count() == 1
+            assert page.locator('.medical-cost-cards a').count() == 0
             screenshot(page,'public-expenses',width)
+            if width >= 768:
+                print('LAYOUT', width, height, 'M03 expanded', page.evaluate('({height:document.documentElement.scrollHeight, width:document.documentElement.scrollWidth})'), flush=True)
+
             page.locator('#nextBtn').click()
             page.wait_for_function("Array.from(document.querySelectorAll('.medical-scene-cards img')).length === 4 && Array.from(document.querySelectorAll('.medical-scene-cards img')).every(img => img.naturalWidth > 0)")
             page.locator('#autonomyYes').click()
@@ -97,7 +111,8 @@ try:
             assert page.locator('#claimCostDirect').evaluate("input=>{const style=getComputedStyle(input),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');ctx.font=style.font;return ctx.measureText(input.value).width <= input.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)}")
             assert page.locator('.claim-result').count() == 2
             for card in page.locator('.claim-result').all():
-                assert card.locator('.claim-bar span').evaluate_all("xs=>xs.map(x=>x.className)") == ['company','plan','customer']
+                kinds = card.locator('.claim-bar span').evaluate_all("xs=>xs.map(x=>x.className)")
+                assert kinds == (['deductible','company','plan'] if card.locator('.claim-result--deductible').count() or 'claim-result--deductible' in (card.get_attribute('class') or '') else ['company','plan','customer'])
                 assert 'HK$40,000' in card.locator('.claim-bar-labels').inner_text()
             screenshot(page,'claim-comparison',width)
             page.locator('[data-hub-section=plans]').click()
@@ -124,6 +139,7 @@ try:
             page.locator('[data-medical-branch="private"]').click()
             page.wait_for_function("document.querySelectorAll('[data-private-choice] img').length === 4 && Array.from(document.querySelectorAll('[data-private-choice] img')).every(img => img.naturalWidth > 0)")
             screenshot(page,'private-reasons',width)
+            assert len(set(page.locator('[data-private-choice] img').evaluate_all("xs=>xs.map(x=>x.getAttribute('src'))"))) == 4
             page.locator('[data-private-choice="doctor"]').click()
             page.locator('#nextBtn').click()
             page.wait_for_function("document.querySelectorAll('[data-private-cost] img').length === 3 && Array.from(document.querySelectorAll('[data-private-cost] img')).every(img => img.naturalWidth > 0)")
@@ -134,6 +150,10 @@ try:
             page.locator('#nextBtn').click()
             page.wait_for_function("document.querySelectorAll('[data-private-choice] img').length === 3 && Array.from(document.querySelectorAll('[data-private-choice] img')).every(img => img.naturalWidth > 0)")
             screenshot(page,'financial-impact',width)
+            assert page.locator('#viewPlansBtn').is_hidden()
+            assert page.locator('#nextBtn').inner_text() == '查看方案'
+            assert len(set(page.locator('[data-private-choice] img').evaluate_all("xs=>xs.map(x=>x.getAttribute('src'))"))) == 3
+
             page.locator('#nextBtn').click()
             assert page.locator('[data-hub-section="plans"]').is_visible()
             assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
@@ -161,7 +181,7 @@ try:
                 page.locator('[data-medical-branch=private]').click()
                 page.wait_for_function("document.querySelectorAll('[data-private-choice] img').length === 4 && Array.from(document.querySelectorAll('[data-private-choice] img')).every(img => img.naturalWidth > 0)")
                 page.evaluate("state.official.journeyContent=[{content_id:'V14-P02-doctor',title:'希望選擇合適醫生',image_url:'https://example.invalid/unavailable.webp',enabled:true}];renderPage()")
-                page.wait_for_function("document.querySelector('[data-private-choice=doctor] img')?.getAttribute('src') === './assets/journey/private-consult.webp' && document.querySelector('[data-private-choice=doctor] img').naturalWidth > 0")
+                page.wait_for_function("document.querySelector('[data-private-choice=doctor] img')?.getAttribute('src') === './assets/journey/choice-doctor.webp' && document.querySelector('[data-private-choice=doctor] img').naturalWidth > 0")
                 page.locator('#nextBtn').click()
                 page.wait_for_function("document.querySelectorAll('[data-private-cost] img').length === 3 && Array.from(document.querySelectorAll('[data-private-cost] img')).every(img => img.naturalWidth > 0)")
                 page.locator('#nextBtn').click()

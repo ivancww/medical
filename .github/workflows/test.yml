@@ -12,6 +12,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Run Medical journey presentation regression
+        run: node tests/medical-journey-presentation-regression.js
       - name: Run claim engine regression
         run: node -e "require('./claim-engine.js'); require('./tests/claim-engine-regression.js').run()"
       - name: Run guided flow and deductible coordination regression
