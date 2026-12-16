@@ -21,7 +21,7 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 try:
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None, args=['--no-sandbox'])
-        for width, height in [(390, 844), (768, 1024), (1100, 800)]:
+        for width, height in [(390, 844), (820, 1180), (1180, 820), (795, 720)]:
             context = browser.new_context(viewport={'width': width, 'height': height}, accept_downloads=True)
             context.add_init_script("localStorage.setItem('ava.medical.official.v1'," + json.dumps(json.dumps(fixture.OFFICIAL, ensure_ascii=False)) + ");")
             page = context.new_page()
