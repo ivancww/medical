@@ -6,7 +6,7 @@ const css = fs.readFileSync('ready-product.css', 'utf8');
 const rules = fs.readFileSync('docs/PRODUCT-RULES.md', 'utf8');
 
 assert.match(app, /const READY_PAGE_ORDER=\['R01','R02','R03','R05','R07','R08','FINAL_SUMMARY'\]/);
-assert.match(app, /function goBack\(\)\{if\(!state\.journey\)\{renderHome\(\);return\}/);
+assert.match(app, /function goBack\(\)\{if\(!state\.journey\|\|state\.directPlanEntry\)\{renderHome\(\);return\}/);
 assert.match(app, /state\.index>0&&ps\.length\)\{navigateJourney\(-1\);return\}/);
 assert.match(app, /state\.returnJourney/);
 assert.match(app, /companyCoverage.*inputmode="numeric"/);

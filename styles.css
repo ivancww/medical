@@ -59,3 +59,5 @@
 }
 .medical-cost-cards summary strong,.medical-cost-cards summary b { display:block; }
 .medical-cost-cards summary b { margin-top:5px; color:#1e3a8a; }
+.medical-cost-cards > details { padding:12px; border:1px solid #dbe3ef; border-radius:14px; background:#fff; }
+.ava-button[hidden] { display:none !important; }
