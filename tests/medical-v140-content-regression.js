@@ -9,3 +9,8 @@ assert.deepEqual(Array.from(rows,x=>x.key),['time','treatment','doctor']);
 assert.equal(rows[2].subtitle,'說明');
 state.official=null;rows=ctx.journeyV140Choices('P02',[['doctor','醫生']]);assert.equal(rows[0].title,'醫生');
 console.log('V1.4 page and private scenario content supports official edits, ordering, enabled status and offline defaults');
+const sync=fs.readFileSync('medical-official-sync.js','utf8');const editor=sync.slice(sync.indexOf('  function editableFields('),sync.indexOf('  function fieldLabel('));const admin={};vm.createContext(admin);vm.runInContext(editor,admin);
+const def={key:'journeyContent',fields:[]};const branch={kind:'card',content_id:'V14-M01-public',title:'公立',subtitle:'',image_url:'',enabled:true,sort_order:1,route_target:'public'};
+const branchFields=Array.from(admin.editableFields(branch,def));assert(branchFields.includes('route_target'));assert(!branchFields.includes('enabled'));
+const cost={kind:'cost',content_id:'V14-M03-cancer-targeted',title:'標靶',subtitle:'',image_url:'',source_name:'來源',source_url:'https://example.com',source_date:'',price_label:'每月',price_context:'',enabled:true,sort_order:1};const fields=Array.from(admin.editableFields(cost,def));assert(fields.includes('price_label'));assert(!fields.includes('image_url'));assert(!fields.includes('source_date'));
+console.log('Admin exposes the supported routing and drug-detail fields');

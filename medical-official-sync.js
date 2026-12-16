@@ -45,6 +45,9 @@
     if (def.key === "journeyContent") {
       const byKind = { page: ["title", "subtitle", "sort_order"], question: ["title", "subtitle", "sort_order"], card: ["title", "subtitle", "image_url", "enabled", "sort_order"], cost: ["title", "subtitle", "image_url", "source_name", "source_url", "source_date", "price_label", "price_context", "enabled", "sort_order"] };
       fields = [...(byKind[record?.kind] || [])];
+      if (record?.kind === "cost" && /^V14-M03-cancer-(targeted|immunotherapy)$/.test(record?.content_id || "")) fields = ["title", "source_name", "source_url", "price_label", "price_context", "enabled", "sort_order"];
+      if (record?.kind === "page" && /^V14-(M01|M04|P05)$/.test(record?.content_id || "")) fields = fields.filter(field => field !== "sort_order");
+      if (record?.kind === "card" && /^V14-M01-(public|private)$/.test(record?.content_id || "")) fields = fields.filter(field => field !== "enabled");
       if ((record?.kind === "page" && record?.content_id === "M09") || (record?.kind === "card" && /^V14-M01-(public|private)$/.test(record?.content_id || ""))) fields.push("route_target");
     }
     return fields.filter(field => Object.prototype.hasOwnProperty.call(record || {}, field));
