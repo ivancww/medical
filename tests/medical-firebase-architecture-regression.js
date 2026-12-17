@@ -44,7 +44,7 @@ assert.match(provider, /candidate\.name === "ava-medical"/);
 assert.doesNotMatch(provider, /firebase-auth\.js|getAuth|signInWithCustomToken|setPersistence|inMemoryPersistence/);
 
 assert.doesNotMatch(sync, /MedicalAdminAuth\?\.getSessionProof\?\.\(\)/);
-assert.match(sync, /authorizedRequest\(\{ action: "updateOfficialRecord"/);
+assert.match(sync, /publishOfficial\(\{ action: "updateOfficialRecord"/);
 assert.match(sync, /official-verification/);
 assert.match(sync, /pendingBrochureUploads\.delete\(recordIdValue\)/);
 assert.match(index, /medical-firebase-bootstrap\.js\?v=1\.4\.1/);
