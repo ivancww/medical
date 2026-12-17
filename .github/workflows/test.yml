@@ -200,3 +200,19 @@ jobs:
           name: medical-v1.4.3-browser-screenshots
           path: ${{ runner.temp }}/medical-v1.4.3-screenshots
 
+
+  release-governance:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate Medical release and notification contract
+        env:
+          RELEASE_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          node tests/medical-release-regression.js
+          node tests/release-governance.js
