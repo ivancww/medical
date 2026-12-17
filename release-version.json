@@ -1,5 +1,21 @@
 {
+  "appId": "medical",
   "appVersion": "v1.4.3",
   "releaseType": "patch",
-  "scope": "Public hospital imagery, card navigation and complete multi-plan PNG summaries"
+  "scope": "Public hospital imagery, card navigation and complete multi-plan PNG summaries",
+  "published": true,
+  "releases": [
+    {
+      "id": "medical-v1.4.3",
+      "version": "v1.4.3",
+      "date": "2026-12-17",
+      "title": "醫療圖片及客戶總結更新",
+      "published": true,
+      "changes": [
+        "公立醫療圖片按原比例完整顯示。",
+        "返回鍵移到大卡片內右下角。",
+        "客戶總結列出所選計劃保障及房級，PNG 可分頁分享。"
+      ]
+    }
+  ]
 }
