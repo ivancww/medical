@@ -15,7 +15,7 @@ assert.match(app, /function brochureButton\(/);
 assert.match(app, /aria-label="查看.*產品資料/);
 assert.match(sync, /brochure_url/);
 assert.match(sync, /data-brochure-upload/);
-assert.match(sync, /authorizedRequest\(\{ action: "updateOfficialRecord"/);
+assert.match(sync, /publishOfficial\(\{ action: "updateOfficialRecord"/);
 assert.match(firebase, /projectId: "medical-and-ci"/);
 assert.match(firebase, /storageBucket: "medical-and-ci\.firebasestorage\.app"/);
 for (const name of ['initializeApp', 'getStorage', 'ref', 'uploadBytesResumable', 'getMetadata', 'getDownloadURL']) assert.match(firebase, new RegExp(name));
