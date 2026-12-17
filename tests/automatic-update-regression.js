@@ -117,6 +117,7 @@ async function runRegistrationContract(){
     sessionStorage:{getItem:key=>sessionValues.get(key)||null,removeItem:key=>sessionValues.delete(key),setItem:(key,value)=>sessionValues.set(key,value)},
     window:{location:{reload:()=>{reloads++}}},
     persistJourneySession:()=>{},
+    state:{draftText:{}},
     console
   };
   vm.runInNewContext(app.slice(start,end),context,{filename:'app-update-lifecycle.js'});
