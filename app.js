@@ -105,6 +105,8 @@ function journeyImage(url,fallback){let src=fallback;try{const parsed=new URL(St
 // Retain distinct Official image overrides, but replace legacy repeated images
 // with the bundled illustrations for these specific concepts.
 function journeyChoiceImage(id,key,url){
+ const builtInChoices={M04:['doctor','time','treatment'],P02:['doctor','time','treatment'],P05:['bank','plans']};
+ if((builtInChoices[id]||[]).includes(key))return journeyImage('',journeyDefaultImage(id,key));
  const fallback=journeyDefaultImage(id,key),rows=state.official?.journeyContent||[];
  const imageUrl=String(url||'').trim();
  const duplicates=rows.filter(row=>row.page_id===id||String(row.content_id||'').startsWith('V14-'+id+'-')).filter(row=>String(row.image_url||'').trim()===imageUrl&&imageUrl);

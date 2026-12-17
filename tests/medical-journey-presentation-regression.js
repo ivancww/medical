@@ -31,6 +31,12 @@ context.state.official.journeyContent = [
 ];
 assert.match(context.journeyChoiceImage('P02', 'doctor', 'https://example.com/old.webp'), /doctor.webp/);
 assert.match(context.journeyChoiceImage('P02', 'time', 'https://example.com/old.webp'), /time.webp/);
+for (const [page, key] of [['P02','doctor'], ['P02','time'], ['P02','treatment'], ['M04','doctor'], ['M04','time'], ['M04','treatment'], ['P05','bank'], ['P05','plans']]) {
+  const image = context.journeyChoiceImage(page, key, 'https://example.com/unique.webp');
+  assert.match(image, new RegExp(key + '\\.webp'));
+  assert.doesNotMatch(image, /example\.com/);
+}
+assert.match(context.journeyChoiceImage('P02', 'ward', 'https://example.com/ward.webp'), /example\.com/);
 const original = JSON.stringify(context.state.official);
 const costs = context.medicalExpenseBlock();
 assert.equal((costs.match(/<details/g) || []).length, 1);
