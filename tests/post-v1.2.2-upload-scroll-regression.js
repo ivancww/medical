@@ -46,7 +46,7 @@ assert.match(sync, /官方資料驗證失敗/);
 assert.match(sync, /pending\.uploading = true/);
 assert.match(sync, /pending\.uploading = false/);
 assert.match(sync, /resetUploadButton\(button\)/);
-assert.match(sync, /authorizedRequest\(\{ action: "updateOfficialRecord"/);
+assert.match(sync, /publishOfficial\(\{ action: "updateOfficialRecord"/);
 assert.match(sync, /pendingBrochureUploads\.delete\(recordIdValue\)/);
 assert.doesNotMatch(sync.slice(sync.indexOf('const pendingBrochureUploads'), sync.indexOf('function mount')), /localStorage|sessionStorage|indexedDB|FileReader|readAsDataURL|base64/i);
 
