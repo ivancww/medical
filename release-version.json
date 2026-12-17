@@ -1,5 +1,5 @@
 {
-  "appVersion": "v1.4.2",
+  "appVersion": "v1.4.3",
   "releaseType": "patch",
-  "scope": "Medical full-image layouts, private scenarios and multi-plan customer summary"
+  "scope": "Public hospital imagery, card navigation and complete multi-plan PNG summaries"
 }

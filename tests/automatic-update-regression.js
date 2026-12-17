@@ -59,7 +59,7 @@ async function runServiceWorkerContract(){
   const install=deferredEvent();
   await handlers.install(install); await install.complete();
   assert.equal(skipWaitingCalls,1,'new worker skips waiting after its shell is installed');
-  assert.equal(cacheData.get('ava-medical-shell').get('./index.html').version,'A','initial shell is installed');
+  assert.equal(cacheData.get('ava-medical-shell-v1.4.3').get('./index.html').version,'A','initial shell is installed');
 
   const activate=deferredEvent();
   await handlers.activate(activate); await activate.complete();
@@ -77,21 +77,21 @@ async function runServiceWorkerContract(){
   await handlers.fetch({...onlineNavigation,request:navigation});
   await onlineNavigation.complete();
   assert.equal(fetchCalls.at(-1).options.cache,'no-store','online navigation bypasses HTTP cache');
-  assert.equal(cacheData.get('ava-medical-shell').get('./index.html').version,'B','new online shell replaces cached shell');
+  assert.equal(cacheData.get('ava-medical-shell-v1.4.3').get('./index.html').version,'B','new online shell replaces cached shell');
 
   const assetRequest={url:'https://ivancww.github.io/medical/app.js',mode:'cors',method:'GET'};
   const assetEvent=deferredEvent();
   await handlers.fetch({...assetEvent,request:assetRequest});
   await assetEvent.complete();
   assert.equal(fetchCalls.at(-1).options.cache,'no-store','online shell assets bypass HTTP cache');
-  assert.equal(cacheData.get('ava-medical-shell').get(assetRequest.url).version,'B','new shell assets replace cached assets');
+  assert.equal(cacheData.get('ava-medical-shell-v1.4.3').get(assetRequest.url).version,'B','new shell assets replace cached assets');
 
   const releaseAsset={url:'https://ivancww.github.io/medical/ava-admin-connector.mjs?v=1.2.0',mode:'cors',method:'GET'};
   const releaseEvent=deferredEvent();
   await handlers.fetch({...releaseEvent,request:releaseAsset});
   await releaseEvent.complete();
   assert.equal(fetchCalls.at(-1).options.cache,'no-store','release-keyed Admin auth bypasses HTTP cache');
-  assert.equal(cacheData.get('ava-medical-shell').get(releaseAsset.url).version,'B','release-keyed Admin auth is cached coherently');
+  assert.equal(cacheData.get('ava-medical-shell-v1.4.3').get(releaseAsset.url).version,'B','release-keyed Admin auth is cached coherently');
 
   networkMode='offline';
   const offlineNavigation=deferredEvent();
@@ -143,4 +143,5 @@ async function run(){
 }
 
 run().catch(error=>{console.error(error);process.exitCode=1});
+
 

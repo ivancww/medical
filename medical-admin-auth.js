@@ -7,7 +7,7 @@
   const EXCHANGE_TIMEOUT_MS = 15000;
   const CONNECTOR_VERSION = "0.3.0";
   const CONNECTOR_COMPATIBILITY = "ava-admin-session-v1";
-  const CONNECTOR_MODULE = "./ava-admin-connector.mjs?v=1.4.2";
+  const CONNECTOR_MODULE = "./ava-admin-connector.mjs?v=1.4.3";
   let connectorPromise;
   let connector;
 
@@ -96,3 +96,4 @@
     loadConnector
   });
 })(typeof window === "undefined" ? globalThis : window);
+
