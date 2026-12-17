@@ -447,12 +447,12 @@ function registerMedicalServiceWorker(){
   const SW_RELOAD_KEY='ava:medical:sw-reload';
   let refreshing=false;
   let reloadAlreadyHandled=false;
-  try{reloadAlreadyHandled=sessionStorage.getItem(SW_RELOAD_KEY)==='1';if(reloadAlreadyHandled)sessionStorage.removeItem(SW_RELOAD_KEY)}catch(_){/* session storage is optional */}
+  try{reloadAlreadyHandled=sessionStorage.getItem(SW_RELOAD_KEY)==='1';if(reloadAlreadyHandled)sessionStorage.removeItem(SW_RELOAD_KEY)}catch(_){}
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
-    if(refreshing||reloadAlreadyHandled)return;
+    if(refreshing||reloadAlreadyHandled||Object.keys(state.draftText||{}).length)return;
     refreshing=true;
     persistJourneySession();
-    try{sessionStorage.setItem(SW_RELOAD_KEY,'1')}catch(_){/* reload remains bounded by refreshing */}
+    try{sessionStorage.setItem(SW_RELOAD_KEY,'1')}catch(_){}
     window.location.reload();
   });
   return navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(registration=>registration.update());
@@ -462,3 +462,5 @@ setEntry();{const toggle=$('#headerToggle'),header=$('.app-header');if(state.ent
 $('#backBtn').onclick=goBack;
 
 
+
+if(window.MedicalRelease)MedicalRelease.start({version:APP_VERSION,hasDraft:()=>Object.keys(state.draftText).length>0,saveDraft:()=>saveOverrides(),cancelDraft:()=>{state.draftText={};setMode('use');renderPage()}});
