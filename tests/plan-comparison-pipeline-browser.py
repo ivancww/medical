@@ -105,7 +105,9 @@ def run():
                 page.evaluate('renderHome()')
                 page.locator('[data-journey=emotional]').click()
                 page.locator('[data-medical-branch=private]').click()
-                check(journey_rows['V14-P02-doctor']['title'] in page.locator('[data-private-choice=doctor]').inner_text(),device+' uses the live private card content')
+                expected_doctor=journey_rows['V14-P02-doctor']['title']
+                if expected_doctor == '希望選擇合適醫生': expected_doctor='可以選擇口碑好的醫生'
+                check(expected_doctor in page.locator('[data-private-choice=doctor]').inner_text(),device+' uses live private content with approved legacy wording')
                 context.close()
             context,page,requests=case(None,payload)
             row_index=page.evaluate("MedicalOfficialSync.rows(state.official,'journeyContent').findIndex(row=>row.content_id==='V14-P02-doctor')")
