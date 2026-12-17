@@ -4,6 +4,9 @@ const rows=snapshot.journeyContent;assert(Array.isArray(rows),'Live Official pay
 const ids=['M01','M02','M03','M04','P02','P03','P04','P05'].map(id=>'V14-'+id).concat(['public','private'].map(key=>'V14-M01-'+key),['doctor','time','treatment','ward'].map(key=>'V14-P02-'+key),['bank','plans','retirement'].map(key=>'V14-P05-'+key),['endoscopy','pci','cancer'].map(key=>'V14-P03-'+key),['targeted','immunotherapy'].map(key=>'V14-M03-cancer-'+key));
 for(const id of ids)assert(rows.some(row=>row.content_id===id),`Live Official data missing ${id}`);
 for(const id of ['M02-consult','M02-treatment','M02-doctor','M02-ward','M04-doctor','M04-time','M04-treatment','M04-ward','M03-heart','M03-brain','M03-joint','M03-cancer'])assert(rows.some(row=>row.content_id===id),`Active journey record missing ${id}`);
+for(const row of rows)assert(!/^M0[1-9]$|^M01-Q[1-3]$|^M05-/.test(row.content_id), `Obsolete journey record remains: ${row.content_id}`);
+for(const id of ['R04','R06','R10'])assert(!snapshot.pages.some(row=>row.page_id===id), `Obsolete page remains: ${id}`);
+for(const id of ['R01','R02','R03','R05','R07','R08','R09'])assert(snapshot.pages.some(row=>row.page_id===id), `Active or Plan Hub page missing: ${id}`);
 assert(rows.find(row=>row.content_id==='V14-M03-cancer-targeted').price_label.includes('每月'));
 assert(rows.find(row=>row.content_id==='V14-M03-cancer-immunotherapy').price_label.includes('星期'));
 console.log('Live GAS returns active journey records and cancer cost units');
