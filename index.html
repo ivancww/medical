@@ -20,8 +20,11 @@
 <nav id="modeBar" class="ava-mode-bar" hidden><strong id="modeLabel">Edit</strong><div><button id="previewBtn">Preview</button><button id="saveBtn">Save Local</button><button id="cancelBtn">Cancel</button></div></nav>
 <main id="main" class="workspace ava-front">
 <section id="home" class="concept">
-<p class="eyebrow">醫療情境</p><h2>一起了解你的醫療選擇</h2><div class="journey-grid"><button class="journey-card" data-journey="emotional"><strong>開始醫療情境</strong></button></div><div class="nav-actions home-direct-actions"><button type="button" class="ava-button ava-button--secondary" id="directPlansBtn">直接查看方案資料</button></div>
-</section>
+<p class="eyebrow">醫療情境</p><h2>一起了解你的醫療選擇</h2>
+<div class="journey-grid home-journey-grid">
+<button type="button" class="journey-card" data-journey="emotional"><strong>了解醫療保險</strong></button>
+<button type="button" class="journey-card" id="directPlansBtn"><strong>直接查看方案</strong></button>
+</div></section>
 <section id="journey" hidden><div class="journey-top ava-agent-only"><button id="backBtn" class="ava-button ava-button--secondary">← 返回</button><div id="progressText"></div></div><article id="pageCard" class="page-card"></article><div class="nav-actions"><button id="viewPlansBtn" class="ava-button ava-button--secondary">直接查看方案</button><button id="nextBtn" class="ava-button ava-agent-only">下一步</button></div></section>
 <section id="admin" class="ava-management" hidden><div class="admin-context"><span class="eyebrow">Medical Admin · 官方資料</span><span class="helper">只修改現有 Medical Official Data；所有寫入仍由既有管理授權及 GAS 回讀確認。</span></div>
 <section id="officialSyncPanel" class="intake-panel admin-sync-surface" hidden></section>
@@ -32,11 +35,11 @@
 <script src="medical-cost-references.js"></script>
 <script src="claim-engine.js"></script>
 <script src="product-data.js"></script>
-<script src="medical-admin-auth.js?v=1.4.0"></script>
-<script src="medical-firebase-bootstrap.js?v=1.4.0"></script>
-<script src="medical-firebase.js?v=1.4.0"></script>
-<script src="medical-official-sync.js?v=1.4.0"></script>
+<script src="medical-admin-auth.js?v=1.4.1"></script>
+<script src="medical-firebase-bootstrap.js?v=1.4.1"></script>
+<script src="medical-firebase.js?v=1.4.1"></script>
+<script src="medical-official-sync.js?v=1.4.1"></script>
 <script src="app-build.js"></script>
-<script src="app.js?v=1.4.0"></script>
+<script src="app.js?v=1.4.1"></script>
 </body></html>
 

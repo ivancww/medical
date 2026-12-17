@@ -25,7 +25,7 @@ assert.doesNotMatch(frontend, /critical-illness\/official/);
 // Admin authentication still gates the Official Sheet write independently of
 // the deliberately public Official-media Storage namespace.
 assert.match(sync, /MedicalAdminAuth\?\.hasSession\(\)/);
-assert.match(sync, /authorizedRequest\(\{ action: "updateOfficialRecord"/);
+assert.match(sync, /publishOfficial\(\{ action: "updateOfficialRecord"/);
 assert.match(sync, /official-verification/);
 assert.match(sync, /pendingBrochureUploads\.delete\(recordIdValue\)/);
 

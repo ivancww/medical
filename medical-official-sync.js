@@ -45,6 +45,8 @@
     if (def.key === "journeyContent") {
       const byKind = { page: ["title", "subtitle", "sort_order"], question: ["title", "subtitle", "sort_order"], card: ["title", "subtitle", "image_url", "enabled", "sort_order"], cost: ["title", "subtitle", "image_url", "source_name", "source_url", "source_date", "price_label", "price_context", "enabled", "sort_order"] };
       fields = [...(byKind[record?.kind] || [])];
+      // These cards use bundled images, so exposing an ineffective URL is misleading.
+      if (/^(?:V14-P02-(?:doctor|time|treatment)|M04-(?:doctor|time|treatment)|V14-P05-(?:bank|plans))$/.test(record?.content_id || "")) fields = fields.filter(field => field !== "image_url");
       if (record?.kind === "cost" && /^V14-M03-cancer-(targeted|immunotherapy)$/.test(record?.content_id || "")) fields = ["title", "source_name", "source_url", "price_label", "price_context", "enabled", "sort_order"];
       if (record?.kind === "page" && /^V14-(M01|M04|P05)$/.test(record?.content_id || "")) fields = fields.filter(field => field !== "sort_order");
       if (record?.kind === "card" && /^V14-M01-(public|private)$/.test(record?.content_id || "")) fields = fields.filter(field => field !== "enabled");
@@ -122,6 +124,37 @@
     if (!persisted) throw new Error("官方回應未包含相同的已儲存記錄。");
     for (const [field, value] of Object.entries(changes || {})) if (!sameValue(persisted[field], value)) throw new Error("官方回讀欄位與提交內容不一致：" + field);
     return snapshot;
+  }
+  // A timed-out POST may already have committed. Read only; never resubmit it.
+  async function readOfficialSnapshot() {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 45000);
+    try {
+      const response = await fetch(API, { cache: "no-store", signal: controller.signal });
+      if (!response.ok) throw new Error("官方資料讀取失敗。");
+      return await response.json();
+    } finally { clearTimeout(timer); }
+  }
+  async function publishOfficial(request, dependencies = {}) {
+    const authorize = dependencies.authorize || (value => global.MedicalAdminAuth.authorizedRequest(value));
+    const read = dependencies.read || readOfficialSnapshot;
+    const pause = dependencies.pause || (ms => new Promise(resolve => setTimeout(resolve, ms)));
+    try { return await authorize(request); }
+    catch (error) {
+      if (!["AUTHORIZED_REQUEST_TIMEOUT", "AUTHORIZED_REQUEST_NETWORK"].includes(error?.code)) throw error;
+      const { dataset, recordId, changes, expectedVersion } = request.body;
+      for (const delay of [0, 1500, 3500]) {
+        if (delay) await pause(delay);
+        try {
+          const snapshot = await read();
+          if (!snapshot?.revision || String(snapshot.revision) === String(expectedVersion)) continue;
+          const result = { success: true, dataset, recordId, data: snapshot, revision: snapshot.revision, version: snapshot.version };
+          validateMutationResult(result, { dataset, recordId, changes });
+          return result;
+        } catch (_) { /* Read may be delayed or the record may still differ. */ }
+      }
+      throw new Error("未能確認寫入結果，請先重新讀取官方資料核對，避免重複儲存。");
+    }
   }
   function setMessage(panel, message, cls) { const node = panel.querySelector("[data-sync-message]"); if (node) { node.textContent = message; node.className = cls || "helper"; } }
   function hasUnsavedChanges(panel, dataset, selectedIndex, official) {
@@ -250,7 +283,7 @@
         if (!Object.keys(changes).length) { setMessage(panel, LABELS.noChanges); return; }
         button.disabled = true; button.setAttribute("aria-busy", "true"); button.textContent = LABELS.saving; setMessage(panel, LABELS.savingHelp);
         const expectedRecordId = String(recordId(source, def));
-        const result = await global.MedicalAdminAuth.authorizedRequest({ action: "updateOfficialRecord", operation: "medical:official-write", body: { dataset, recordId: expectedRecordId, changes, expectedVersion: state.official?.revision || state.official?.version } });
+        const result = await publishOfficial({ action: "updateOfficialRecord", operation: "medical:official-write", body: { dataset, recordId: expectedRecordId, changes, expectedVersion: state.official?.revision || state.official?.version } });
         const next = validateMutationResult(result, { dataset, recordId: expectedRecordId, changes }); state.official = next; onOfficialChanged?.(next); render(); setMessage(panel, LABELS.success.replace("{version}", result.version || next.version || "—"), "success");
       } catch (error) { const message = error.message.includes("version") || error.message.includes("stale") ? LABELS.conflict : LABELS.failure.replace("{message}", error.message); setMessage(panel, message, "error"); button.disabled = false; button.removeAttribute("aria-busy"); button.textContent = LABELS.save; }
     }
@@ -296,7 +329,7 @@
         if (!/^https:\/\//i.test(String(uploaded?.url || ""))) throw new Error("Firebase 未返回有效的 HTTPS 產品資料連結。");
         setBrochureStatus(recordIdValue, "產品資料已上載，正在發布 Official URL…");
         const expectedRecordId = recordIdValue;
-        const result = await global.MedicalAdminAuth.authorizedRequest({ action: "updateOfficialRecord", operation: "medical:official-write", body: { dataset: "plans", recordId: expectedRecordId, changes: { brochure_url: uploaded.url }, expectedVersion: state.official?.revision || state.official?.version } });
+        const result = await publishOfficial({ action: "updateOfficialRecord", operation: "medical:official-write", body: { dataset: "plans", recordId: expectedRecordId, changes: { brochure_url: uploaded.url }, expectedVersion: state.official?.revision || state.official?.version } });
         stage = "official-verification";
         const next = validateMutationResult(result, { dataset: "plans", recordId: expectedRecordId, changes: { brochure_url: uploaded.url } });
         state.official = next; pending.uploading = false; pendingBrochureUploads.delete(recordIdValue); onOfficialChanged?.(next); render(); setBrochureStatus(recordIdValue, "產品資料已成功上載及發布：" + String(uploaded.filename || metadata.name), "success"); setMessage(panel, LABELS.success.replace("{version}", result.version || next.version || "—"), "success");
@@ -320,12 +353,12 @@
         if (!Number.isFinite(values.sort_order)) throw new Error(LABELS.invalidNumber);
         const changes = {...values}; delete changes.comparison_id;
         button.disabled = true; button.textContent = LABELS.saving; setMessage(panel, LABELS.savingHelp);
-        const result = await global.MedicalAdminAuth.authorizedRequest({ action: "createOfficialRecord", operation: "medical:official-write", body: { dataset: "planComparison", recordId: recordIdValue, changes, expectedVersion: state.official?.revision || state.official?.version } });
+        const result = await publishOfficial({ action: "createOfficialRecord", operation: "medical:official-write", body: { dataset: "planComparison", recordId: recordIdValue, changes, expectedVersion: state.official?.revision || state.official?.version } });
         const next = validateMutationResult(result, { dataset: "planComparison", recordId: recordIdValue, changes }); state.official = next; onOfficialChanged?.(next); render(); setMessage(panel, LABELS.success.replace("{version}", result.version || next.version || "—"), "success");
       } catch (error) { const message = error.message.includes("version") || error.message.includes("stale") ? LABELS.conflict : LABELS.failure.replace("{message}", error.message); setMessage(panel, message, "error"); button.disabled = false; button.textContent = "建立並發布"; }
     }
     render(); return { render, select: key => { if (definition(key)) { selected = key; render(); } } };
   }
-  global.MedicalOfficialSync = Object.freeze({ API, LABELS, FIELD_LABELS, DATASETS, READ_ONLY, rows, definition, recordId, canonicalPlanId, validateBrochureFile, makePendingBrochureUpload, validateMutationResult, mount });
+  global.MedicalOfficialSync = Object.freeze({ API, LABELS, FIELD_LABELS, DATASETS, READ_ONLY, rows, definition, recordId, canonicalPlanId, validateBrochureFile, makePendingBrochureUpload, validateMutationResult, publishOfficial, mount });
 })(typeof window === "undefined" ? globalThis : window);
 

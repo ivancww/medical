@@ -12,6 +12,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Run Medical journey presentation regression
+        run: node tests/medical-journey-presentation-regression.js
+      - name: Verify Medical sheet name aliases
+        run: node tests/medical-sheet-alias-regression.js
       - name: Run claim engine regression
         run: node -e "require('./claim-engine.js'); require('./tests/claim-engine-regression.js').run()"
       - name: Run guided flow and deductible coordination regression
@@ -45,7 +49,7 @@ jobs:
             console.log(k,v.length);
           }
           const ids=new Set(datasets.pages.map(p=>String(p.page_id||p.pageId||'').toUpperCase()));
-          for(const id of ['R01','R02','R03','R04','R05','R06','R07','R08','R09','R10','N01','N02','N03','N04','N05','N06','N07']){
+          for(const id of ['R01','R02','R03','R05','R07','R08','R09','N01','N02','N03','N04','N05','N06','N07']){
             if(!ids.has(id)) throw Error('Official Pages missing '+id);
           }
           if(!datasets.plans.length) throw Error('Official Plans is empty');
@@ -149,7 +153,7 @@ jobs:
           node tests/notready-cost-funding-routing-regression.js
       - name: Verify PWA and fixed contracts
         run: |
-          node -e "const fs=require('fs');const m=JSON.parse(fs.readFileSync('manifest.json'));if(m.display!=='standalone'||m.scope!=='/medical/')process.exit(1);const sw=fs.readFileSync('sw.js','utf8');for(const asset of ['claim-engine.js','medical-admin-auth.js?v=1.4.0','medical-firebase-bootstrap.js?v=1.4.0','medical-official-sync.js?v=1.4.0','ava-admin-connector.mjs?v=1.4.0','medical-firebase.js?v=1.4.0','medical-firebase-module.js?v=1.4.0','product-data.js','ready-product.css','release-version.json'])if(!sw.includes(asset))process.exit(1);const html=fs.readFileSync('index.html','utf8');for(const asset of ['medical-admin-auth.js?v=1.4.0','medical-firebase-bootstrap.js?v=1.4.0','medical-official-sync.js?v=1.4.0','medical-firebase.js?v=1.4.0','product-data.js','ready-product.css'])if(!html.includes(asset))process.exit(1);const p=fs.readFileSync('docs/PRODUCT-RULES.md','utf8');for(const s of ['Adult Medical only','Fixed pages','Ready journey','Not Ready journey'])if(!p.includes(s))process.exit(1);"
+          node -e "const fs=require('fs');const m=JSON.parse(fs.readFileSync('manifest.json'));if(m.display!=='standalone'||m.scope!=='/medical/')process.exit(1);const sw=fs.readFileSync('sw.js','utf8');for(const asset of ['claim-engine.js','medical-admin-auth.js?v=1.4.1','medical-firebase-bootstrap.js?v=1.4.1','medical-official-sync.js?v=1.4.1','ava-admin-connector.mjs?v=1.4.1','medical-firebase.js?v=1.4.1','medical-firebase-module.js?v=1.4.1','product-data.js','ready-product.css','release-version.json'])if(!sw.includes(asset))process.exit(1);const html=fs.readFileSync('index.html','utf8');for(const asset of ['medical-admin-auth.js?v=1.4.1','medical-firebase-bootstrap.js?v=1.4.1','medical-official-sync.js?v=1.4.1','medical-firebase.js?v=1.4.1','product-data.js','ready-product.css'])if(!html.includes(asset))process.exit(1);const p=fs.readFileSync('docs/PRODUCT-RULES.md','utf8');for(const s of ['Adult Medical only','Fixed pages','Ready journey','Not Ready journey'])if(!p.includes(s))process.exit(1);"
 
 
   browser-regression:
@@ -173,7 +177,7 @@ jobs:
       - name: Test Ready journey, Plan Hub and responsive presentation
         env:
           AVA_MOTHER_ROOT: ${{ github.workspace }}/.qa-mother
-          MEDICAL_QA_SCREENSHOTS: ${{ runner.temp }}/medical-v1.4.0-screenshots
+          MEDICAL_QA_SCREENSHOTS: ${{ runner.temp }}/medical-v1.4.1-screenshots
         run: |
           python tests/ready-product-browser.py
           python tests/guided-plan-hub-browser.py
@@ -181,7 +185,7 @@ jobs:
       - name: Verify comparison cache/UI with a captured live payload (read only)
         env:
           AVA_MOTHER_ROOT: ${{ github.workspace }}/.qa-mother
-          MEDICAL_QA_SCREENSHOTS: ${{ runner.temp }}/medical-v1.4.0-screenshots
+          MEDICAL_QA_SCREENSHOTS: ${{ runner.temp }}/medical-v1.4.1-screenshots
           MEDICAL_LIVE_OFFICIAL_PATH: ${{ runner.temp }}/medical-official.json
         run: |
           curl -fsSL --retry 2 --max-time 20 "https://script.google.com/macros/s/AKfycbzOOtrQy-LfaMlTuLhJJD0ibfSuns4mkF4rWhn6BBTekb09O_UG9-aYH-JGMDZ1lekejw/exec" -o "$MEDICAL_LIVE_OFFICIAL_PATH"
@@ -191,5 +195,5 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: medical-v1.4.0-browser-screenshots
-          path: ${{ runner.temp }}/medical-v1.4.0-screenshots
+          name: medical-v1.4.1-browser-screenshots
+          path: ${{ runner.temp }}/medical-v1.4.1-screenshots

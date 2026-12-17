@@ -11,8 +11,14 @@ const css = fs.readFileSync('styles.css', 'utf8');
 const context = {};
 context.window = context;
 context.globalThis = context;
-vm.runInNewContext(ui, context, { filename: 'medical-official-sync.js' });
+vm.runInNewContext(ui.replace('global.MedicalOfficialSync = Object.freeze({', 'global.testEditableFields = editableFields; global.MedicalOfficialSync = Object.freeze({'), context, { filename: 'medical-official-sync.js' });
 const sync = context.MedicalOfficialSync;
+for (const id of ['V14-P02-doctor', 'V14-P02-time', 'V14-P02-treatment', 'V14-P05-bank', 'V14-P05-plans', 'M04-doctor', 'M04-time', 'M04-treatment']) {
+  const fields = context.testEditableFields({content_id:id, kind:'card', title:'例子', image_url:'', enabled:true}, sync.definition('journeyContent'));
+  assert(!fields.includes('image_url'));
+  assert(fields.includes('title'));
+}
+assert(context.testEditableFields({content_id:'V14-P02-ward', kind:'card', image_url:''}, sync.definition('journeyContent')).includes('image_url'));
 const expected = [
   ['pages', '頁面設定'], ['options', '選項設定'], ['plans', '產品及保障'],
   ['claimRules', '理賠規則'], ['claimCases', '理賠案例'],
@@ -60,8 +66,8 @@ assert.match(index, /<details class="admin-system-info"><summary>系統資料<\/
 assert.match(index, /返回 AVA/);
 assert.doesNotMatch(index, /class="admin-head"/);
 assert.doesNotMatch(index, /class="admin-status-bar"/);
-assert.match(index, /medical-official-sync\.js\?v=1\.4\.0/);
-assert.match(index, /app\.js\?v=1\.4\.0/);
+assert.match(index, /medical-official-sync\.js\?v=1\.4\.1/);
+assert.match(index, /app\.js\?v=1\.4\.1/);
 assert.doesNotMatch(auth, /Script Property|session proof|adminSessionProof/);
 assert.match(css, /\.admin-tabs\{[^}]*display:grid/);
 assert.match(css, /grid-template-columns:repeat\(8,minmax\(0,1fr\)\)/);
@@ -70,7 +76,7 @@ assert.match(css, /\.admin-system-info summary/);
 assert.match(css, /@media\(max-width:760px\)/);
 assert.match(css, /@media\(max-width:430px\)/);
 assert.match(app, /MedicalOfficialSync\.mount/);
-assert.match(app, /APP_VERSION=window\.AVA_MEDICAL_VERSION\|\|'v1\.4\.0'/);
+assert.match(app, /APP_VERSION=window\.AVA_MEDICAL_VERSION\|\|'v1\.4\.1'/);
 
 const official = {
   pages: [{ page_id: 'R01', title: 'Concern', enabled: true, unknown: { keep: true } }],
@@ -89,3 +95,31 @@ assert.equal(sync.validateMutationResult(mutation, { dataset: 'pages', recordId:
 
 console.log('Medical Saving V1.8 Admin workspace regression passed');
 
+
+async function verifyTimedOutOfficialWrites() {
+  const oldRevision = 'a'.repeat(64), newRevision = 'b'.repeat(64);
+  const request = { action: 'updateOfficialRecord', body: { dataset: 'pages', recordId: 'R01', changes: { title: 'Updated' }, expectedVersion: oldRevision } };
+  let writes = 0, reads = 0;
+  const timeout = Object.assign(new Error('timeout'), { code: 'AUTHORIZED_REQUEST_TIMEOUT' });
+  const authorize = async () => { writes++; throw timeout; };
+  const result = await sync.publishOfficial(request, {
+    authorize, pause: async () => {},
+    read: async () => ++reads === 1
+      ? { revision: oldRevision, pages: [{ page_id: 'R01', title: 'Old' }] }
+      : { revision: newRevision, pages: [{ page_id: 'R01', title: 'Updated' }] }
+  });
+  assert.equal(writes, 1, 'A timed-out write is never resubmitted');
+  assert.equal(reads, 2);
+  assert.equal(result.revision, newRevision);
+  await assert.rejects(sync.publishOfficial(request, {
+    authorize, pause: async () => {},
+    read: async () => ({ revision: newRevision, pages: [{ page_id: 'R01', title: 'Different' }] })
+  }), /未能確認寫入結果/);
+  let unexpectedReads = 0;
+  await assert.rejects(sync.publishOfficial(request, {
+    authorize: async () => { throw new Error('permission denied'); },
+    read: async () => { unexpectedReads++; }
+  }), /permission denied/);
+  assert.equal(unexpectedReads, 0);
+}
+verifyTimedOutOfficialWrites().then(() => console.log('Medical timed-out write read-back regression passed')).catch(error => { console.error(error); process.exitCode = 1; });

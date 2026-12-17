@@ -1,5 +1,5 @@
 {
-  "appVersion": "v1.4.0",
-  "releaseType": "minor",
-  "scope": "Medical emotional journey, configurable content, PNG poster and collapsible frontend header"
+  "appVersion": "v1.4.1",
+  "releaseType": "patch",
+  "scope": "Medical journey layout, illustration and deductible presentation"
 }
