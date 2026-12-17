@@ -55,6 +55,23 @@ const MEDICAL_OFFICIAL_DATASETS = Object.freeze({
   config: { sheet: "Config", ids: ["config_key"], fields: ["config_value", "description"], types: {} }
 });
 
+// Keep stable API/dataset identifiers while allowing the owner-facing tabs to
+// be renamed. Fail closed if both names exist, so writes cannot target an
+// unexpected duplicate workbook tab.
+const MEDICAL_SHEET_ALIASES = Object.freeze({
+  Config: "基本設定", Pages: "流程頁面", Options: "選項設定", Plans: "醫療計劃",
+  Claim_Rules: "索償規則", Claim_Cases: "索償例子", Premium_Settings: "保費設定",
+  Plan_Comparison: "計劃比較", Journey_Content: "醫療情境旅程"
+});
+
+function medicalResolveSheet_(ss, name) {
+  const chinese = MEDICAL_SHEET_ALIASES[name];
+  const legacy = ss.getSheetByName(name);
+  const localized = chinese ? ss.getSheetByName(chinese) : null;
+  if (legacy && localized) throw new Error("Duplicate Medical sheet tabs: " + name + " / " + chinese);
+  return localized || legacy;
+}
+
 const MEDICAL_PLAN_COMPARISON_HEADERS = Object.freeze(["comparison_id", "item_key", "item_name", "plan_id", "condition_state", "main_value", "sub_value", "enabled", "sort_order", "source_name", "source_url", "verified", "notes"]);
 
 function output_(value, callback) {
@@ -261,7 +278,7 @@ function medicalSpreadsheet_() {
 }
 
 function medicalSheet_(name) {
-  const sheet = medicalSpreadsheet_().getSheetByName(name);
+  const sheet = medicalResolveSheet_(medicalSpreadsheet_(), name);
   if (!sheet) throw new Error("Medical Official sheet tab not found: " + name);
   return sheet;
 }
@@ -270,7 +287,7 @@ function medicalSheet_(name) {
 function initializeMedicalJourneyContentSheet_() {
   const headers = ["content_id", "page_id", "kind", "title", "subtitle", "image_url", "source_name", "source_url", "source_date", "price_label", "price_context", "enabled", "sort_order", "route_target"];
   const ss = medicalSpreadsheet_();
-  let sheet = ss.getSheetByName(AVA_MEDICAL.SHEETS.JOURNEY_CONTENT);
+  let sheet = medicalResolveSheet_(ss, AVA_MEDICAL.SHEETS.JOURNEY_CONTENT);
   if (!sheet) {
     sheet = ss.insertSheet(AVA_MEDICAL.SHEETS.JOURNEY_CONTENT);
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
@@ -284,7 +301,7 @@ function initializeMedicalJourneyContentSheet_() {
 
 function initializeMedicalPlanComparisonSheet_() {
   const ss = medicalSpreadsheet_();
-  let sheet = ss.getSheetByName(AVA_MEDICAL.SHEETS.PLAN_COMPARISON);
+  let sheet = medicalResolveSheet_(ss, AVA_MEDICAL.SHEETS.PLAN_COMPARISON);
   if (!sheet) {
     sheet = ss.insertSheet(AVA_MEDICAL.SHEETS.PLAN_COMPARISON);
     sheet.getRange(1, 1, 1, MEDICAL_PLAN_COMPARISON_HEADERS.length).setValues([MEDICAL_PLAN_COMPARISON_HEADERS]);
@@ -336,7 +353,7 @@ function medicalOfficialSort_(rows, key) {
 }
 
 function medicalOfficialReadObjects_(ss, sheetName, orderKey) {
-  return medicalOfficialSort_(readObjectSheet_(ss.getSheetByName(sheetName)) || [], orderKey);
+  return medicalOfficialSort_(readObjectSheet_(medicalResolveSheet_(ss, sheetName)) || [], orderKey);
 }
 
 function normalizeValue_(value) {
@@ -393,7 +410,7 @@ function medicalOfficialRevision_(payload) {
 /** Canonical snapshot shared by full bootstrap and targeted mutation. */
 function medicalOfficialReadSnapshot_() {
   const ss = medicalSpreadsheet_();
-  const config = readKeyValueSheet_(ss.getSheetByName(AVA_MEDICAL.SHEETS.CONFIG)) || {};
+  const config = readKeyValueSheet_(medicalResolveSheet_(ss, AVA_MEDICAL.SHEETS.CONFIG)) || {};
   const pages = medicalOfficialReadObjects_(ss, AVA_MEDICAL.SHEETS.PAGES, "sort_order");
   const options = medicalOfficialReadObjects_(ss, AVA_MEDICAL.SHEETS.OPTIONS, "sort_order");
   const plans = medicalOfficialReadObjects_(ss, AVA_MEDICAL.SHEETS.PLANS, "sort_order");
