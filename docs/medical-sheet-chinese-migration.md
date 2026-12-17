@@ -1,6 +1,6 @@
-# Medical Sheet Chinese tab migration — staging
+# Medical Sheet Chinese tab migration — completed
 
-Do not rename production tabs before deploying and verifying the compatible Medical GAS in this PR. Current production GAS resolves English tab names directly. Renaming first can break live App and Admin reads/writes.
+On 2026-12-17 the existing Medical deployment was updated to V23 and the production tabs were renamed in place. The existing deployment URL and original API lookup keys were retained. The live read returned 34 journey records and all 11 premium tables.
 
 The PR source `gas/MedicalProductionFinal.gs` adds aliases while preserving existing API names, dataset identifiers and authorization. Confirm the actual deployed Apps Script project has the same complete source and deployment configuration before copying or replacing code. Do not overwrite a production project with an unverified repository snapshot.
 
@@ -18,7 +18,7 @@ The PR source `gas/MedicalProductionFinal.gs` adds aliases while preserving exis
 | OPCEO16000自付額 | 其他方案16000自付額 |
 | OPCEO25000自付額 | 其他方案25000自付額 |
 
-Keep the other nine premium tabs, which already use Chinese names. The two renamed premium sheets retain their original OPCEO lookup keys in the API; no calculation or product mapping changes. Deploy the compatible GAS first, verify reads and authorized Admin writes on English tabs, rename the eleven tabs in place, and repeat read/write verification against Chinese names. Do not create parallel English and Chinese tabs; the resolver deliberately rejects duplicates.
+Keep the other nine premium tabs, which already use Chinese names. The two renamed premium sheets retain their original OPCEO lookup keys in the API; no calculation or product mapping changes. The eleven tabs were renamed in place after the compatible deployment. A live AVA Studio → Medical Admin test changed the R01 subtitle and confirmed the Sheet cell changed. The original text was restored and verified in the Sheet and after an Official refresh. The restore request timed out in the UI despite the Sheet write; the App now performs a bounded read-only verification on ambiguous timeouts without resubmitting the write. Do not create parallel English and Chinese tabs; the resolver deliberately rejects duplicates.
 
 Before removing any old journey rows, back up their original values and compare every content ID with the actual active flow, all Official reads, Admin editing, current deployed app and the PR. In particular `M02-*`, `M04-*`, `M03-*`, `V14-*` and cost qualification fields are consumed by the current journey and must not be deleted merely because their IDs appear old. Finish this reconciliation before applying deletions. Keep schema headers and product data intact.
 
