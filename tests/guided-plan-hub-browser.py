@@ -68,6 +68,12 @@ def run():
             # The actual canonical CSS, pinned to the inspected Mother checkout for repeatability.
             page.route('https://ivancww.github.io/avaplatform/design-system/*.css', lambda route: route.fulfill(path=str(MOTHER / 'design-system' / route.request.url.split('/')[-1]), content_type='text/css'))
             page.goto(f'http://127.0.0.1:{server.server_port}/', wait_until='networkidle')
+            page.locator('#directPlansBtn').click()
+            check(page.locator('[data-hub-section="claims"]').get_attribute('aria-current') == 'page', 'Direct entry opens medical claims')
+            section(page, 'premiums')
+            section(page, 'poster')
+            check(page.locator('.medical-summary-plan').count() == 3, 'Customer summary includes all visible plans')
+            page.evaluate("renderHome()")
             page.evaluate("startJourney('ready')")
             check(page.evaluate("journeyPages('ready').map(pageId)") == ['R01','R02','R03','R05','R07','R08','FINAL_SUMMARY'], 'Ready pages omit R04/R09 and count active pages')
             page.locator('[data-key="concern"]').click()
@@ -258,13 +264,13 @@ def check_visual(page,label):
     if page.locator('.company-reimbursement-bar').count():check_company_bar(page,label)
     if page.locator('.plan-hub-nav').count():
         nav=page.locator('.plan-hub-nav')
-        check(nav.locator(':scope > button').all_inner_texts()==['返回 Guided Flow','醫療索償例子','三個醫療計劃','保費參考'],label+' navigation order is Return, Claims, Plans, Premium in one container')
+        check(nav.locator(':scope > button').all_inner_texts()==['返回 Guided Flow','醫療索償例子','三個醫療計劃','保費參考','一鍵客戶總結'],label+' navigation order is Return, Claims, Plans, Premium in one container')
         check(page.locator('#returnGuidedFlowBtn').count()==1 and page.locator('.nav-actions #returnGuidedFlowBtn').count()==0,label+' has no separate return-button row')
         if page.viewport_size['width']>650:
             boxes=nav.locator(':scope > button').evaluate_all('es=>es.map(e=>({x:e.getBoundingClientRect().x,y:e.getBoundingClientRect().y}))')
             check(boxes[0]['x']<boxes[1]['x'] and abs(boxes[0]['y']-boxes[1]['y'])<1,label+' Return and Plans share the navigation row')
             if page.viewport_size['width']>=795:
-                check(all(abs(b['y']-boxes[0]['y'])<1 for b in boxes),label+' all four navigation controls share the iPad/unfolded row')
+                check(all(abs(b['y']-boxes[0]['y'])<1 for b in boxes),label+' all five navigation controls share the iPad/unfolded row')
     check(page.evaluate('document.documentElement.scrollWidth<=innerWidth'),label+' has no horizontal overflow')
     check(page.evaluate('''()=>[...document.querySelectorAll('.claim-flow strong,.case-metrics strong,.you-pay strong,.premium-result .metric')].every(e=>e.scrollWidth<=e.clientWidth+1)'''),label+' has no clipped amounts')
     for selector in ['#backBtn','#viewPlansBtn','#nextBtn','#returnGuidedFlowBtn','[data-hub-section]']:

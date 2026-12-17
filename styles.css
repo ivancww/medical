@@ -162,3 +162,46 @@
   #pageCard[data-medical-scene="M03"] .cost-card::after { content: ""; display: block; clear: both; }
   #pageCard[data-medical-scene="M03"] .cost-card summary::after { content: ""; display: block; clear: both; }
 }
+
+/* Medical scenario images retain their full frame at every viewport size. */
+.workspace:has(#pageCard[data-medical-scene]) { max-width: 1500px; width: calc(100% - 32px); }
+#pageCard[data-medical-scene] .medical-scene-cards,
+#pageCard[data-medical-scene] .medical-cost-cards,
+#pageCard[data-medical-scene] .options:has([data-private-choice]),
+#pageCard[data-medical-scene] .options:has([data-private-cost]) {
+  grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(8px,1.5vw,16px);
+}
+#pageCard[data-medical-scene] .option-card,
+#pageCard[data-medical-scene] .cost-card { min-width: 0; padding: 10px; }
+#pageCard[data-medical-scene] .option-card img,
+#pageCard[data-medical-scene] .cost-card img {
+  display: block; float: none; width: 100%;
+  height: clamp(110px, 26vh, 300px);
+  height: clamp(110px, 26dvh, 300px);
+  aspect-ratio: auto; object-fit: contain;
+  background: #f1f5f9; margin: 0 0 8px; border-radius: 10px;
+}
+#pageCard[data-medical-scene] .option-card strong,
+#pageCard[data-medical-scene] .cost-card strong { overflow-wrap: anywhere; }
+#pageCard[data-medical-scene] .photo-credit { font-size: 13px; margin: 10px 0 0; color: #475569; }
+.photo-credit a { color: #1e40af; }
+@media (max-width: 420px) {
+  #pageCard[data-medical-scene] .option-card img,
+  #pageCard[data-medical-scene] .cost-card img { height: clamp(82px, 19dvh, 150px); }
+  #pageCard[data-medical-scene] .option-card { padding: 7px; }
+  #pageCard[data-medical-scene] .option-card strong { font-size: 14px; }
+}
+.premium-controls select, .premium-controls input {
+  color: #172033; background: #fff; opacity: 1; cursor: pointer;
+  border: 1px solid #94a3b8; min-height: 44px;
+}
+.premium-controls select:focus-visible, .premium-controls input:focus-visible {
+  outline: 3px solid #93c5fd; outline-offset: 2px;
+}
+.medical-summary-plans { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(260px,100%),1fr)); gap: 14px; }
+.medical-summary-plan { border: 1px solid #dbe3ef; border-radius: 16px; background: #fff; padding: 18px; }
+.medical-summary-plan h3 { color: #1e40af; margin-bottom: 10px; }
+.medical-summary-plan h4 { margin: 12px 0 6px; }
+.medical-summary-plan p { margin: 5px 0; }
+.medical-summary-plan ul { padding-inline-start: 20px; margin: 6px 0; }
+.medical-client-summary > p { margin: 10px 0; }

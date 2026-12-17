@@ -16,7 +16,7 @@ const context = {
 };
 vm.createContext(context);
 for (const source of [
-  section('function journeyChoiceImage(', 'function emotionalText('),
+  section('const PRIVATE_CHOICE_IMAGES=', 'function emotionalText('),
   section('function journeyMaterialNote(', 'function emotionalText('),
   section('function medicalExpenseBlock(){', 'function medicalJourneyFinishRoute('),
   section('function claimCard(', 'function readyClaimIllustrationBlock(')
@@ -29,14 +29,15 @@ context.state.official.journeyContent = [
   { content_id: 'M03-cancer', page_id: 'M03', kind: 'cost', title: '癌症治療', price_label: 'HK$140,000', enabled: true },
   { content_id: 'V14-M03-cancer-targeted', title: '標靶藥物', price_label: '每月 HK$25,000', source_url: 'https://example.com/drug', enabled: true }
 ];
-assert.match(context.journeyChoiceImage('P02', 'doctor', 'https://example.com/old.webp'), /doctor.webp/);
-assert.match(context.journeyChoiceImage('P02', 'time', 'https://example.com/old.webp'), /time.webp/);
+assert.match(context.journeyChoiceImage('P02', 'doctor', 'https://example.com/old.webp'), /private-choice-doctor.png/);
+assert.match(context.journeyChoiceImage('P02', 'time', 'https://example.com/old.webp'), /private-choice-time.png/);
+const idForImage=(page,key)=>page==='P05'?(key==='plans'?'asset-plan':'asset-bank'):key;
 for (const [page, key] of [['P02','doctor'], ['P02','time'], ['P02','treatment'], ['M04','doctor'], ['M04','time'], ['M04','treatment'], ['P05','bank'], ['P05','plans']]) {
   const image = context.journeyChoiceImage(page, key, 'https://example.com/unique.webp');
-  assert.match(image, new RegExp(key + '\\.webp'));
-  assert.doesNotMatch(image, /example\.com/);
+  assert.match(image, new RegExp(page === 'P02' ? 'private-choice-' + (key === 'treatment' ? 'opinion' : key) + '\\.png' : (idForImage(page,key)) + '\\.webp'));
+  assert.doesNotMatch(image, /private-choice-ward.png/);
 }
-assert.match(context.journeyChoiceImage('P02', 'ward', 'https://example.com/ward.webp'), /example\.com/);
+assert.match(context.journeyChoiceImage('P02', 'ward', 'https://example.com/ward.webp'), /private-choice-ward.png/);
 const original = JSON.stringify(context.state.official);
 const costs = context.medicalExpenseBlock();
 assert.equal((costs.match(/<details/g) || []).length, 1);

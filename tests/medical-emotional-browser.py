@@ -84,7 +84,8 @@ try:
             page.wait_for_function("Array.from(document.querySelectorAll('.medical-scene-cards img')).length === 4 && Array.from(document.querySelectorAll('.medical-scene-cards img')).every(img => img.naturalWidth > 0)")
             page.locator('#autonomyYes').click()
             page.locator('[data-hub-section="premiums"]').click()
-            page.locator('#generateMedicalPosterBtn').click()
+            page.locator('#premiumVitality').check()
+            page.locator('[data-hub-section="poster"]').click()
             screenshot(page,'poster',width)
             with page.expect_download() as downloaded:
                 page.locator('#medicalPosterSave').click()
@@ -122,7 +123,8 @@ try:
             page.locator('#premiumAge').fill('35')
             page.locator('#premiumAge').dispatch_event('change')
             assert page.locator('[data-product-id=FLEXI].premium-result').get_attribute('aria-pressed') == 'true'
-            page.locator('#generateMedicalPosterBtn').click()
+            page.locator('#premiumVitality').check()
+            page.locator('[data-hub-section="poster"]').click()
             poster=page.locator('#pageCard').inner_text()
             assert '靈活醫療計劃' in poster and 'HK$7,000' in poster and 'HK$6,300' in poster and '月繳' not in poster
             page.evaluate("() => { window.__posterDrawn=[];window.__originalFillText=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(text,...args){window.__posterDrawn.push(String(text));return window.__originalFillText.call(this,text,...args)}; }")
@@ -181,7 +183,7 @@ try:
                 page.locator('[data-medical-branch=private]').click()
                 page.wait_for_function("document.querySelectorAll('[data-private-choice] img').length === 4 && Array.from(document.querySelectorAll('[data-private-choice] img')).every(img => img.naturalWidth > 0)")
                 page.evaluate("state.official.journeyContent=[{content_id:'V14-P02-doctor',title:'希望選擇合適醫生',image_url:'https://example.invalid/unavailable.webp',enabled:true}];renderPage()")
-                page.wait_for_function("document.querySelector('[data-private-choice=doctor] img')?.getAttribute('src') === './assets/journey/choice-doctor.webp' && document.querySelector('[data-private-choice=doctor] img').naturalWidth > 0")
+                page.wait_for_function("document.querySelector('[data-private-choice=doctor] img')?.getAttribute('src') === './assets/journey/private-choice-doctor.png' && document.querySelector('[data-private-choice=doctor] img').naturalWidth > 0")
                 page.locator('#nextBtn').click()
                 page.wait_for_function("document.querySelectorAll('[data-private-cost] img').length === 3 && Array.from(document.querySelectorAll('[data-private-cost] img')).every(img => img.naturalWidth > 0)")
                 page.locator('#nextBtn').click()

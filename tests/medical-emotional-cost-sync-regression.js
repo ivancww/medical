@@ -8,7 +8,7 @@ const context = { URL, journeyDefaultImage:()=>'', journeyImage:()=>'', MedicalC
 vm.createContext(context);
 vm.runInContext(app.slice(app.indexOf('function journeyMaterialNote('), app.indexOf('function emotionalText(')), context);
 vm.runInContext(source, context);
-const fallback = context.medicalExpenseBlock();assert.match(fallback,/HK\$30,000–90,000/);assert.match(fallback,/不包括自費藥物及自費醫療器材/);assert.match(fallback,/每月約 HK\$20,000–80,000/);assert.match(fallback,/每 3 星期約 HK\$60,000–70,000/);
+const fallback = context.medicalExpenseBlock();assert.match(fallback,/HK\$30,000–90,000/);assert.doesNotMatch(fallback,/費用屬參考示例|公營全年收費上限|資料來源/);assert.match(fallback,/每月約 HK\$20,000–80,000/);assert.match(fallback,/每 3 星期約 HK\$60,000–70,000/);
 context.state.official.journeyContent=[{page_id:'M03',kind:'cost',content_id:'M03-heart',enabled:true,title:'新版心臟資料',price_label:'修訂價格',price_context:'只是示例',source_url:'javascript:alert(1)',source_name:'危險',sort_order:2},{page_id:'M03',kind:'cost',content_id:'M03-brain',enabled:false,title:'不顯示',sort_order:1}];
 const updated=context.medicalExpenseBlock();assert.match(updated,/新版心臟資料/);assert.match(updated,/修訂價格/);assert.doesNotMatch(updated,/不顯示|javascript:/);assert.doesNotMatch(updated,/HK\$30,000–90,000/);
 context.state.official.journeyContent=[{page_id:'M03',kind:'cost',content_id:'M03-cancer',enabled:true,title:'癌症治療'},{page_id:'V14-M03',kind:'cost',content_id:'V14-M03-cancer-targeted',enabled:true,title:'標靶藥物',price_label:'每月 HK$12,000–34,000',source_url:'javascript:alert(1)'}];const editedCancer=context.medicalExpenseBlock();assert.match(editedCancer,/每月 HK\$12,000–34,000/);assert.doesNotMatch(editedCancer,/javascript:/);

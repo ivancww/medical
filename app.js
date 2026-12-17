@@ -1,6 +1,6 @@
 const OFFICIAL_API='https://script.google.com/macros/s/AKfycbzOOtrQy-LfaMlTuLhJJD0ibfSuns4mkF4rWhn6BBTekb09O_UG9-aYH-JGMDZ1lekejw/exec';
 const CACHE_KEY='ava.medical.official.v1',OVERRIDE_KEY='ava.medical.user.overrides.v1';
-const APP_VERSION=window.AVA_MEDICAL_VERSION||'v1.4.1',APP_BUILD=window.AVA_MEDICAL_BUILD||'local';
+const APP_VERSION=window.AVA_MEDICAL_VERSION||'v1.4.2',APP_BUILD=window.AVA_MEDICAL_BUILD||'local';
 const AVA_PLATFORM_URL='https://ivancww.github.io/avaplatform/';
 const DIRECT_ADVANCE_PAGES=['R01','R02','N01','N02','N05','N07'];
 const READY_PAGE_ORDER=['R01','R02','R03','R05','R07','R08','FINAL_SUMMARY'];
@@ -48,11 +48,11 @@ function goBack(){if(!state.journey||state.directPlanEntry){renderHome();return}
 // Plan Hub is a presentation over the current journey; it never starts/resets a journey.
 function openPlanHub(){if(!state.journey){startJourneyAtPage('ready','R07');return}state.planHubOpen=true;state.planHubSection='plans';renderPage({scrollToTop:true})}
 function returnFromPlanHub(){if(!state.planHubOpen&&state.directPlanEntry){renderHome();return}if(state.planHubOpen){state.planHubOpen=false;state.planHubSection='plans';if(state.journey==='notready'&&pageId(journeyPages(state.journey)[state.index])==='N07')state.returnedFromPlanInfo=true;renderPage({scrollToTop:true});return}state.planHubSection='plans';goBack()}
-function planHubNavigation(){return '<nav class="plan-hub-nav" aria-label="醫療方案分類"><button type="button" class="ava-button ava-button--secondary" id="returnGuidedFlowBtn">返回 Guided Flow</button>'+[['claims','醫療索償例子'],['plans','三個醫療計劃'],['premiums','保費參考']].map(([key,label])=>'<button type="button" class="ava-button ava-button--secondary" data-hub-section="'+key+'" aria-current="'+(state.planHubSection===key?'page':'false')+'">'+label+'</button>').join('')+'</nav>'}
+function planHubNavigation(){return '<nav class="plan-hub-nav" aria-label="醫療方案分類"><button type="button" class="ava-button ava-button--secondary" id="returnGuidedFlowBtn">返回 Guided Flow</button>'+[['claims','醫療索償例子'],['plans','三個醫療計劃'],['premiums','保費參考'],['poster','一鍵客戶總結']].map(([key,label])=>'<button type="button" class="ava-button ava-button--secondary" data-hub-section="'+key+'" aria-current="'+(state.planHubSection===key?'page':'false')+'">'+label+'</button>').join('')+'</nav>'}
 function planHubClaimsBlock(){const selected=state.answers.hubCompany;const controls='<section class="company-setup"><h3>你有公司醫療保障嗎？</h3><div class="options"><button type="button" class="option-card '+(selected==='yes'?'selected':'')+'" data-company-choice="yes" aria-pressed="'+(selected==='yes')+'">有</button><button type="button" class="option-card '+(selected==='no'?'selected':'')+'" data-company-choice="no" aria-pressed="'+(selected==='no')+'">沒有</button></div>'+(selected==='yes'?'<div class="form-grid"><label>公司醫保索償上限（HK$）<input id="companyCoverage" type="text" inputmode="numeric" value="'+claimCostInputValue(state.companyCoverage)+'"></label><label>公司醫保索償百分比<input id="companyRate" type="text" inputmode="numeric" value="'+state.companyRate+'"></label></div>':'')+'</section>';return controls+'<section aria-label="醫療索償例子"><h3>醫療索償例子</h3>'+readyClaimIllustrationBlock(true)+'</section>'}
 function isDirectAdvancePage(id){return DIRECT_ADVANCE_PAGES.includes(String(id).toUpperCase())}
 function renderPage({scrollToTop=false}={}){delete $('#pageCard').dataset.medicalScene;if(state.journey==='emotional'&&!state.planHubOpen)return renderEmotionalPage({scrollToTop});const ps=journeyPages(state.journey);if(!ps.length){state.renderedPageId=null;$('#pageCard').innerHTML='<h2>等待 Official Pages</h2><p class="support">Google Sheet 暫時未有可識別的 '+state.journey+' Journey page_id。</p>';$('#progressText').textContent='0 / 0';persistJourneySession();return}
- state.index=Math.max(0,Math.min(state.index,ps.length-1));persistJourneySession();const current=ps[state.index],inHub=state.planHubOpen||pageId(current)==='R07';if(inHub&&state.renderedPageId&&!['R07','R09','PLAN_CLAIMS','PLAN_POSTER'].includes(state.renderedPageId))state.planHubSection='plans';const hubId=state.planHubSection==='premiums'?'R09':state.planHubSection==='claims'?'PLAN_CLAIMS':state.planHubSection==='poster'?'PLAN_POSTER':'R07',p=inHub?(allPages().find(page=>pageId(page)===hubId)||{page_id:hubId,title:hubId==='PLAN_CLAIMS'?'醫療索償例子':hubId==='PLAN_POSTER'?'個人化保障 Poster':hubId==='R09'?'保費參考':'三個醫療計劃'}):current,id=pageId(p),os=inHub?[]:optsFor(p),pageChanged=state.renderedPageId!==id;state.renderedPageId=id;$('#progressText').textContent=(state.index+1)+' / '+ps.length;const returnedN07=String(id).toUpperCase()==='N07'&&state.returnedFromPlanInfo===true;$('#nextBtn').hidden=returnedN07?false:(isDirectAdvancePage(id)||state.index===ps.length-1);$('#nextBtn').textContent=returnedN07?'查看總結':'下一步';if(state.planHubOpen||state.directPlanEntry)$('#nextBtn').hidden=true;$('#viewPlansBtn').hidden=inHub;persistJourneySession();
+ state.index=Math.max(0,Math.min(state.index,ps.length-1));persistJourneySession();const current=ps[state.index],inHub=state.planHubOpen||pageId(current)==='R07';if(inHub&&!state.planHubOpen&&state.renderedPageId&&!['R07','R09','PLAN_CLAIMS','PLAN_POSTER'].includes(state.renderedPageId))state.planHubSection='plans';const hubId=state.planHubSection==='premiums'?'R09':state.planHubSection==='claims'?'PLAN_CLAIMS':state.planHubSection==='poster'?'PLAN_POSTER':'R07',p=inHub?(allPages().find(page=>pageId(page)===hubId)||{page_id:hubId,title:hubId==='PLAN_CLAIMS'?'醫療索償例子':hubId==='PLAN_POSTER'?'一鍵客戶總結':hubId==='R09'?'保費參考':'三個醫療計劃'}):current,id=pageId(p),os=inHub?[]:optsFor(p),pageChanged=state.renderedPageId!==id;state.renderedPageId=id;$('#progressText').textContent=(state.index+1)+' / '+ps.length;const returnedN07=String(id).toUpperCase()==='N07'&&state.returnedFromPlanInfo===true;$('#nextBtn').hidden=returnedN07?false:(isDirectAdvancePage(id)||state.index===ps.length-1);$('#nextBtn').textContent=returnedN07?'查看總結':'下一步';if(state.planHubOpen||state.directPlanEntry)$('#nextBtn').hidden=true;$('#viewPlansBtn').hidden=inHub;persistJourneySession();
  let body=(isFixed(p)?'<div class="fixed-badge">* 固定頁</div>':'')+'<p class="eyebrow">'+esc(pageName(p))+'</p><h2 class="editable" data-field="title">'+esc(textFor(p,'title'))+'</h2><p class="subtitle editable" data-field="subtitle">'+esc(textFor(p,'subtitle'))+'</p>';
  if(inHub)body+=planHubNavigation();
  if(os.length)body+='<div class="options">'+os.map(o=>{const key=o.option_id||o.optionKey||o.display_name||o.title;const name=o.display_name||o.title||key,sub=o.subtitle||o.desc||'';return '<button class="option-card '+(state.answers[id]===key?'selected':'')+'" data-key="'+esc(key)+'"><strong>'+esc(name)+'</strong><small>'+esc(sub)+'</small></button>'}).join('')+'</div>';
@@ -64,7 +64,7 @@ function renderPage({scrollToTop=false}={}){delete $('#pageCard').dataset.medica
  if(id.toUpperCase()==='R08')body+=concernReflection();
  if(id.toUpperCase()==='FINAL_SUMMARY')body+=readySummaryBlock();
  if(id.toUpperCase()==='NOTREADY_FINAL_SUMMARY')body+=notReadySummaryBlock();
- if(id.toUpperCase()==='R09')body+=premiumBlockV2()+'<div class="nav-actions"><button type="button" class="ava-button" id="generateMedicalPosterBtn" '+(!state.selectedPlan||state.planVisibility[state.selectedPlan]===false?'disabled':'')+'>生成個人化 Poster</button></div>';
+ if(id.toUpperCase()==='R09')body+=premiumBlockV2();
  if(id==='PLAN_POSTER')body+=emotionalPosterBlock();
  if(id==='PLAN_CLAIMS')body+=planHubClaimsBlock();
  if(id.toUpperCase().includes('N03')||String(p.page_type).includes('medical_cost'))body+=costBlock();
@@ -98,13 +98,19 @@ const MEDICAL_SCENES={
  M05:[['public','公立醫療'],['company','僱主醫療保障'],['insurance','個人醫療保險'],['savings','個人儲蓄']]
 };
 function journeyV140Record(id){return (state.official?.journeyContent||[]).find(row=>row.content_id==='V14-'+id&&isEnabled(row))}
-function journeyV140Choices(id,choices){const rows=state.official?.journeyContent||[];return choices.map(([key,title],index)=>{const row=rows.find(item=>item.content_id==='V14-'+id+'-'+key);return {key,title:row?.title||title,subtitle:row?.subtitle||'',image_url:row?.image_url||'',enabled:!row||isEnabled(row),order:row&&row.sort_order!==''&&Number.isFinite(Number(row.sort_order))?Number(row.sort_order):index+1}}).filter(item=>item.enabled).sort((a,b)=>a.order-b.order)}
+function journeyV140Choices(id,choices){const rows=state.official?.journeyContent||[];return choices.map(([key,title],index)=>{const row=rows.find(item=>item.content_id==='V14-'+id+'-'+key);return {key,title:id==='P02'&&PRIVATE_CHOICE_LABELS[key]&&row?.title&&row.title===PRIVATE_LEGACY_LABELS[key]?PRIVATE_CHOICE_LABELS[key]:(row?.title||title),subtitle:row?.subtitle||'',image_url:row?.image_url||'',enabled:!row||isEnabled(row),order:row&&row.sort_order!==''&&Number.isFinite(Number(row.sort_order))?Number(row.sort_order):index+1}}).filter(item=>item.enabled).sort((a,b)=>a.order-b.order)}
+const PRIVATE_CHOICE_IMAGES={doctor:'private-choice-doctor.png',time:'private-choice-time.png',treatment:'private-choice-opinion.png',ward:'private-choice-ward.png'};
+const PRIVATE_CHOICE_LABELS={doctor:'可以選擇口碑好的醫生',time:'可以選擇睇醫生的時間及檢查日期',treatment:'可以聆聽不同醫生的意見',ward:'可以在舒適環境下得到治療'};
+const PRIVATE_LEGACY_LABELS={doctor:'希望選擇合適醫生',time:'希望盡快檢查及治療',treatment:'希望自主選擇治療方案',ward:'希望有較理想住院環境'};
+const PUBLIC_WARD_PHOTO='https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/-2019-03-24_Bay_B%2C_Evelyn_Ward%2C_Northwick_Park_Hospital%2C_London.JPG/960px--2019-03-24_Bay_B%2C_Evelyn_Ward%2C_Northwick_Park_Hospital%2C_London.JPG';
 const JOURNEY_DEFAULT_IMAGES={M02:{consult:'public-lobby.webp',treatment:'public-xray.webp',doctor:'public-counter.webp',ward:'public-ward-interior.webp'},P02:{doctor:'choice-doctor.webp',time:'choice-time.webp',treatment:'choice-treatment.webp',ward:'private-ward.webp'},P05:{bank:'asset-bank.webp',plans:'asset-plan.webp',retirement:'retirement.webp'},M04:{doctor:'choice-doctor.webp',time:'choice-time.webp',treatment:'choice-treatment.webp',ward:'private-ward.webp'},M03:{heart:'heart-care.webp',brain:'brain-care.webp',joint:'joint-care.webp',cancer:'cancer-care.webp'},P03:{endoscopy:'private-endoscopy.webp',pci:'private-cardiac.webp',cancer:'private-cancer.webp'}};
-function journeyDefaultImage(id,key){const file=JOURNEY_DEFAULT_IMAGES[id]?.[key];return file?'./assets/journey/'+file:''}
+function journeyDefaultImage(id,key){if(id==='P02'&&PRIVATE_CHOICE_IMAGES[key])return './assets/journey/'+PRIVATE_CHOICE_IMAGES[key];const file=JOURNEY_DEFAULT_IMAGES[id]?.[key];return file?'./assets/journey/'+file:''}
 function journeyImage(url,fallback){let src=fallback;try{const parsed=new URL(String(url||''));if(parsed.protocol==='https:')src=parsed.href}catch(_){}return '<img src="'+esc(src)+'" data-image-fallback="'+esc(fallback)+'" alt="" loading="lazy">'}
 // Retain distinct Official image overrides, but replace legacy repeated images
 // with the bundled illustrations for these specific concepts.
 function journeyChoiceImage(id,key,url){
+ if(id==='P02'&&PRIVATE_CHOICE_IMAGES[key])return journeyImage('',journeyDefaultImage(id,key));
+ if(id==='M02'&&key==='ward')return journeyImage(PUBLIC_WARD_PHOTO,journeyDefaultImage(id,key));
  const builtInChoices={M04:['doctor','time','treatment'],P02:['doctor','time','treatment'],P05:['bank','plans']};
  if((builtInChoices[id]||[]).includes(key))return journeyImage('',journeyDefaultImage(id,key));
  const fallback=journeyDefaultImage(id,key),rows=state.official?.journeyContent||[];
@@ -126,10 +132,10 @@ function renderEmotionalPage({scrollToTop=false}={}){
  const titles={M01:'如果有一日健康出現警號，需要睇醫生、接受檢查／治療，你會傾向公立醫療定私人醫療？',M02:'公立醫療主要由醫療系統按病情及資源安排，個人的選擇及自主權相對有限。',M03:'公立醫療並不是全部有資助！？',M04:'你希望在需要醫療服務時，擁有醫療自主權及選擇權嗎？',P02:'你選擇私人醫療的原因是甚麼？',P03:'私人醫療費用',P04:'未來醫療費用',P05:'面對未來可能大幅上升的醫療費用，你仍然願意動用以下資產應付嗎？'};let body='<p class="eyebrow">醫療情境</p><h2>'+esc(journeyV140Record(id)?.title||titles[id]||p.title)+'</h2>';
  // Supporting copy stays in Official data and Admin.
  const pageRecord=journeyV140Record(id)||(state.official?.journeyContent||[]).find(row=>row.content_id===id&&row.kind==='page'&&isEnabled(row));
- body+=journeyMaterialNote(pageRecord?.subtitle);
+ if(id!=='M03')body+=journeyMaterialNote(pageRecord?.subtitle);
  if(id==='M04')body+='<div class="nav-actions autonomy-actions"><button type="button" class="ava-button" id="autonomyYes">需要</button><button type="button" class="ava-button ava-button--secondary" id="autonomyNo">不需要</button></div>';
  if(id==='M01'){const records=state.official?.journeyContent||[],choices=[['public','公立醫療','public-lobby.webp'],['private','私人醫療','private-consult.webp']].map(([key,title,image],index)=>{const row=records.find(item=>item.content_id==='V14-M01-'+key)||{};const target=['public','private'].includes(String(row.route_target||'').trim())?String(row.route_target).trim():key;return {key,title:row.title||title,subtitle:row.subtitle||'',image_url:row.image_url||'',image,target,order:row.sort_order!==''&&row.sort_order!=null&&Number.isFinite(Number(row.sort_order))?Number(row.sort_order):index+1}}).sort((a,b)=>a.order-b.order);if(choices[0].target===choices[1].target)choices.forEach(choice=>choice.target=choice.key);body+='<div class="options">'+choices.map(choice=>'<button type="button" class="option-card journey-picture-card" data-medical-branch="'+esc(choice.target)+'">'+journeyImage(choice.image_url,'./assets/journey/'+choice.image)+'<strong>'+esc(choice.title)+'</strong>'+'</button>').join('')+'</div>'}
- if(id==='P02'||id==='P05'){const choices=id==='P02'?[['doctor','希望選擇合適醫生'],['time','希望盡快檢查及治療'],['treatment','希望自主選擇治療方案'],['ward','希望有較理想住院環境']]:[['bank','銀行存款'],['plans','已規劃好的計劃'],['retirement','退休儲備']];body+='<div class="options">'+journeyV140Choices(id,choices).map(({key,title,subtitle,image_url})=>'<button type="button" class="option-card '+((state.answers[id]||[]).includes(key)?'selected':'')+'" data-private-choice="'+key+'" aria-pressed="'+((state.answers[id]||[]).includes(key))+'">'+(journeyDefaultImage(id,key)?journeyChoiceImage(id,key,image_url):'')+'<strong>'+esc(title)+'</strong>'+'</button>').join('')+'</div>'}
+ if(id==='P02'||id==='P05'){const choices=id==='P02'?Object.entries(PRIVATE_CHOICE_LABELS):[['bank','銀行存款'],['plans','已規劃好的計劃'],['retirement','退休儲備']];body+='<div class="options">'+journeyV140Choices(id,choices).map(({key,title,subtitle,image_url})=>'<button type="button" class="option-card '+((state.answers[id]||[]).includes(key)?'selected':'')+'" data-private-choice="'+key+'" aria-pressed="'+((state.answers[id]||[]).includes(key))+'">'+(journeyDefaultImage(id,key)?journeyChoiceImage(id,key,image_url):'')+'<strong>'+esc(title)+'</strong>'+'</button>').join('')+'</div>'}
  if(id==='P03'){const choices=journeyV140Choices(id,['endoscopy','pci','cancer'].map(key=>{const item=medicalCostScenario(key);return [item.id,item.title]}));body+='<div class="options">'+choices.map(({key,title,subtitle,image_url})=>'<button type="button" class="option-card '+(state.medicalCostScenario===key?'selected':'')+'" data-private-cost="'+esc(key)+'" aria-pressed="'+(state.medicalCostScenario===key)+'">'+journeyImage(image_url,journeyDefaultImage('P03',key))+'<strong>'+esc(title)+'</strong><span>'+medicalCostRangeText(key)+'</span>'+'</button>').join('')+'</div>'}
  if(id==='P04')body+=inflationBlock();
  if(MEDICAL_SCENES[id])body+=medicalSceneBlock(id);
@@ -172,8 +178,8 @@ function medicalQuestionsBlock(){
 function medicalSceneBlock(id){
  const defaults=MEDICAL_SCENES[id].map(([key,title],index)=>({content_id:id+'-'+key,page_id:id,kind:'card',title,enabled:true,sort_order:index+1}));
  const raw=Array.isArray(state.official?.journeyContent)?state.official.journeyContent:[],records=raw.filter(row=>row.page_id===id&&row.kind==='card'),allowed=new Set(defaults.map(row=>row.content_id)),rows=(records.length?records:defaults).filter(row=>isEnabled(row)&&allowed.has(row.content_id)).sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0));
- const cards=rows.map(row=>{const key=row.content_id.slice(id.length+1),selected=(state.answers[id]||[]).includes(key);let image='';const fallback=journeyDefaultImage(id,key);if(fallback)image=journeyChoiceImage(id,key,row.image_url);else try{const u=new URL(String(row.image_url||''));if(u.protocol==='https:')image='<img src="'+esc(u.href)+'" alt="" loading="lazy">'}catch(_){}const caption=id==='M02'&&key==='ward'?'示意圖':'';return '<button type="button" class="option-card '+(selected?'selected':'')+'" aria-pressed="'+selected+'" data-medical-choice="'+esc(key)+'">'+(image||'<span class="medical-scene-placeholder" aria-hidden="true">醫療情境</span>')+'<strong>'+esc(row.title||'')+'</strong>'+(caption?'<small>'+esc(caption)+'</small>':'')+'</button>'}).join('');
- return '<div class="options medical-scene-cards">'+cards+'</div>';
+ const cards=rows.map(row=>{const key=row.content_id.slice(id.length+1),selected=(state.answers[id]||[]).includes(key);let image='';const fallback=journeyDefaultImage(id,key);if(fallback)image=journeyChoiceImage(id,key,row.image_url);else try{const u=new URL(String(row.image_url||''));if(u.protocol==='https:')image='<img src="'+esc(u.href)+'" alt="" loading="lazy">'}catch(_){}const caption=id==='M02'&&key==='ward'?'英國公營醫院病房照片；未能載入時顯示示意圖':'';return '<button type="button" class="option-card '+(selected?'selected':'')+'" aria-pressed="'+selected+'" data-medical-choice="'+esc(key)+'">'+(image||'<span class="medical-scene-placeholder" aria-hidden="true">醫療情境</span>')+'<strong>'+esc(row.title||'')+'</strong>'+(caption?'<small>'+esc(caption)+'</small>':'')+'</button>'}).join('');
+ return '<div class="options medical-scene-cards">'+cards+'</div>'+(id==='M02'&&rows.some(row=>row.content_id==='M02-ward')?'<p class="photo-credit"><a href="https://commons.wikimedia.org/wiki/File:-2019-03-24_Bay_B,_Evelyn_Ward,_Northwick_Park_Hospital,_London.JPG" target="_blank" rel="noopener noreferrer">Northwick Park Hospital · Kolforn</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p>':'');
 }
 function medicalExpenseBlock(){
  const defaults=[
@@ -197,25 +203,80 @@ function medicalExpenseBlock(){
   const heading=picture+'<strong>'+esc(row.title||'')+'</strong><b>'+esc(row.price_label||'')+'</b>';
   return row.content_id==='M03-cancer'?'<details class="ava-card cost-card"><summary>'+heading+'<span class="cost-expand">費用詳情</span></summary>'+cancerDetails+'</details>':'<article class="ava-card cost-card">'+heading+'</article>';
  }).join('');
- const qualifications=displayRows.map(row=>journeyMaterialNote(row.price_context)).join('');
- return '<div class="medical-cost-cards">'+cards+'</div><p class="medical-cost-qualification">費用屬參考示例，並非公院統一收費。資助須符合資格及經審批，公營全年收費上限不包括自費藥物及自費醫療器材。</p>'+qualifications;
+ const qualifications='';
+ return '<div class="medical-cost-cards">'+cards+'</div>'+qualifications;
 }
 function medicalJourneyFinishRoute(rows){const row=Array.isArray(rows)?rows.find(item=>item&&item.content_id==='M09'&&item.page_id==='M09'&&item.kind==='page'):null;const route=String(row?.route_target||'home').trim().toLowerCase();return ['home','ready','notready'].includes(route)?route:'home'}
-function medicalPosterLines(){
- const plan=productData().find(p=>p.id===state.selectedPlan&&state.planVisibility?.[p.id]!==false),P=window.AVAMedicalProductData;
- const base=plan&&P?P.lookupPremium(state.official,plan.id,{age:state.age,gender:state.gender,deductible:deductibleFor(plan.id)}):null;
- const annual=base===null?null:P.calculatePremium(base,{vitality:false,vhis:false,mode:'annual'}),discount=base===null?null:P.calculatePremium(base,{vitality:true,vhis:false,mode:'annual'});
- const deductible=plan&&plan.rule?.illustration_method==='deductible_then_cover'?money(deductibleFor(plan.id)):'按計劃條款';
- const qualified=WISE_CONDITION_KEYS.every(key=>state.wiseConditions[key]!==false);
- const features=plan?effectiveComparisonItems().map(item=>({name:item.item_name,value:planFeatureValue(item,plan.id,qualified,state.flexiNonNetwork)})).filter(item=>item.value[0]&&item.value[0]!=='資料待核實').slice(0,2).map(item=>item.name+'：'+item.value.filter(Boolean).join(' ')):[];
- return ['醫療保障概要','計劃：'+(plan?.name||'未有已核實計劃'),'年齡：'+state.age+' 歲　性別：'+(state.gender==='male'?'男':'女'),'自付額：'+deductible,...features,'年繳保費：'+(annual?money(annual.charged):'資料未有'),'健康程式折扣後年繳（如符合資格）：'+(discount?money(discount.charged):'資料未有'),...(discount?['健康程式會費另計：'+money(discount.vitalityFeeAnnual)+'/年']:[]),'保費及保障以實際報價、資格及條款為準。'];
+function medicalPosterData(){
+ const P=window.AVAMedicalProductData,qualified=WISE_CONDITION_KEYS.every(key=>state.wiseConditions[key]!==false);
+ const items=effectiveComparisonItems().slice().sort((a,b)=>{
+  const rank=item=>/房租|病房|住院|room|hospital/i.test(item.item_key+' '+item.item_name)?0:/手術|surgical/i.test(item.item_key+' '+item.item_name)?1:/癌症|cancer/i.test(item.item_key+' '+item.item_name)?2:3;
+  return rank(a)-rank(b)||(Number(a.sort_order)||0)-(Number(b.sort_order)||0);
+ });
+ const wiseLabels=[['hospital','於指定醫院接受治療（聖德肋撒醫院〔法國醫院〕、仁安醫院〔沙田〕、香港浸信會醫院、聖保祿醫院）'],['networkDoctor','經「睿選網絡醫生」掛單'],['preapproval','完成「費用預先批核」']];
+ const plans=productData().filter(plan=>state.planVisibility?.[plan.id]!==false).map(plan=>{
+  const deductible=plan.rule?.illustration_method==='deductible_then_cover'?deductibleFor(plan.id):null;
+  const base=P?P.lookupPremium(state.official,plan.id,{age:state.age,gender:state.gender,deductible:deductible??0}):null;
+  const quote=base===null?null:P.calculatePremium(base,{vitality:state.vitality,vhis:state.vhis,mode:state.premiumMode});
+  const standard=base===null?null:P.calculatePremium(base,{vitality:false,vhis:false,mode:state.premiumMode});
+  const features=items.map(item=>({name:item.item_name,value:planFeatureValue(item,plan.id,qualified,state.flexiNonNetwork)}))
+   .filter(item=>item.value[0]&&item.value[0]!=='資料待核實').slice(0,5)
+   .map(item=>item.name+'：'+item.value.filter(Boolean).join(' · '));
+  const conditions=plan.id==='WISE'?wiseLabels.map(([key,label])=>({label,met:state.wiseConditions[key]!==false})):[];
+  const rows=[
+   ...(deductible!==null?['自付額：'+money(deductible)]:[]),
+   ...(quote?[(standard.period==='month'?'月繳':'年繳')+'保費：'+money(standard.charged)]:['保費：資料未有']),
+   ...(state.vitality&&quote?['健康程式折扣後保費：'+money(quote.charged)+' / '+(quote.period==='month'?'月':'年'),'健康程式會費另計：'+money(quote.vitalityFeeAnnual)+'/年']:[]),
+   ...(state.vhis&&quote?['VHIS 估算節稅：'+money(quote.taxEstimate)+'/年']:[]),
+   ...(plan.id==='WISE'?['房級：'+(qualified?'半私家房':'普通房')]:[])
+  ];
+  return {id:plan.id,name:plan.name,rows,features,conditions};
+ });
+ return {title:'醫療保障總結',profile:state.age+' 歲 · '+(state.gender==='male'?'男':'女'),plans,
+  note:'保費及保障以正式報價、保單條款及核保結果為準。'};
 }
-function emotionalPosterBlock(){return '<p class="helper">以下採用目前所選計劃及資料。請先到「直接查看方案」核對年齡、性別、自付額及保費。</p><div class="ava-card">'+medicalPosterLines().map((line,i)=>i===0?'<h3>'+esc(line)+'</h3>':'<p>'+esc(line)+'</p>').join('')+'</div><div class="nav-actions"><button type="button" class="ava-button" id="medicalPosterSave">儲存 PNG</button><button type="button" class="ava-button ava-button--secondary" id="medicalPosterShare">分享 PNG</button></div><p class="helper" id="medicalPosterStatus" role="status"></p>'}
+function medicalPosterLines(){
+ const data=medicalPosterData();
+ return [data.title,data.profile,...(data.plans.length?data.plans.flatMap(plan=>[
+  plan.name,...plan.rows,...plan.features,...plan.conditions.map(c=>(c.met?'✓ ':'✕ ')+c.label)
+ ]):['未選擇醫療計劃']),data.note];
+}
+function emotionalPosterBlock(){
+ const data=medicalPosterData();
+ const cards=data.plans.map(plan=>'<article class="medical-summary-plan"><h3>'+esc(plan.name)+'</h3>'+
+  plan.rows.map(row=>'<p>'+esc(row)+'</p>').join('')+
+  (plan.features.length?'<h4>保障重點</h4><ul>'+plan.features.map(row=>'<li>'+esc(row)+'</li>').join('')+'</ul>':'<p>保障重點資料待核實</p>')+
+  (plan.conditions.length?'<h4>半私家房 3 項要求</h4><ul>'+plan.conditions.map(c=>'<li>'+(c.met?'✓ ':'✕ ')+esc(c.label)+'</li>').join('')+'</ul>':'')+'</article>').join('');
+ return '<section class="medical-client-summary"><h3>'+esc(data.title)+'</h3><p>'+esc(data.profile)+'</p><div class="medical-summary-plans">'+(cards||'<p>請先於三個醫療計劃選擇至少一個計劃。</p>')+'</div><p>'+esc(data.note)+'</p></section>'+
+  '<div class="nav-actions"><button type="button" class="ava-button" id="medicalPosterSave" '+(!data.plans.length?'disabled':'')+'>儲存 PNG</button><button type="button" class="ava-button ava-button--secondary" id="medicalPosterShare" '+(!data.plans.length?'disabled':'')+'>分享 PNG</button></div><p class="helper" id="medicalPosterStatus" role="status"></p>';
+}
 async function exportMedicalPoster(share){
- const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=1400;const ctx=canvas.getContext('2d');const status=$('#medicalPosterStatus');if(!ctx){status.textContent='此裝置未能產生圖片。';return}
- ctx.fillStyle='#f2f7fc';ctx.fillRect(0,0,1200,1400);ctx.fillStyle='#ffffff';ctx.fillRect(65,65,1070,1270);ctx.fillStyle='#1f3a5a';const lines=medicalPosterLines();lines.forEach((line,i)=>{ctx.font=(i===0?'bold 54px ':'36px ')+'sans-serif';ctx.fillText(line,110,140+i*96,980)});
+ const data=medicalPosterData(),status=$('#medicalPosterStatus');if(!data.plans.length){status.textContent='請先選擇醫療計劃。';return}
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');if(!ctx){status.textContent='此裝置未能產生圖片。';return}
+ const width=720,ops=[],ink='#203858',blue='#315da8',muted='#536581';
+ const rect=(x,y,w,h,color,r=16)=>ops.push(c=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()});
+ const text=(value,x,y,size,color,weight=400)=>ops.push(c=>{c.font=weight+' '+size+'px system-ui, sans-serif';c.fillStyle=color;c.fillText(value,x,y)});
+ const wrap=(value,maxWidth,size,weight=400)=>{ctx.font=weight+' '+size+'px system-ui, sans-serif';const lines=[];let line='';for(const ch of String(value)){if(line&&ctx.measureText(line+ch).width>maxWidth){lines.push(line);line=''}line+=ch}if(line)lines.push(line);return lines};
+ const paragraph=(value,x,y,maxWidth,size,color,weight=400)=>{const lines=wrap(value,maxWidth,size,weight);lines.forEach((line,i)=>text(line,x,y+i*(size+7),size,color,weight));return lines.length*(size+7)};
+ text('AVA · 個人保障規劃',36,44,19,blue,600);text(data.title,36,92,34,ink,700);text(data.profile,36,125,20,muted);
+ let y=150;
+ for(const plan of data.plans){
+  const top=y;let ty=y+42;text(plan.name,48,top+31,25,blue,700);
+  for(const row of plan.rows)ty+=paragraph(row,48,ty,624,19,ink)+4;
+  ty+=8;text('保障重點',48,ty,20,blue,700);ty+=29;
+  if(!plan.features.length)ty+=paragraph('保障重點資料待核實',48,ty,624,18,muted);
+  for(const feature of plan.features)ty+=paragraph('• '+feature,48,ty,624,18,ink)+4;
+  if(plan.conditions.length){ty+=8;text('半私家房 3 項要求',48,ty,20,blue,700);ty+=29;for(const c of plan.conditions)ty+=paragraph((c.met?'✓ ':'✕ ')+c.label,48,ty,624,18,ink)+4}
+  const height=ty-top+8;
+  ops.splice(0,0,c=>{c.fillStyle='#ffffff';c.beginPath();c.roundRect(24,top,672,height,18);c.fill()});
+  y=top+height+14;
+ }
+ y+=12;y+=paragraph(data.note,36,y,648,15,muted);
+ canvas.width=width*2;canvas.height=Math.ceil((y+24)*2);ctx.scale(2,2);
+ const bg=ctx.createLinearGradient(0,0,width,y);bg.addColorStop(0,'#e6ecfb');bg.addColorStop(1,'#e6f2ec');ctx.fillStyle=bg;ctx.fillRect(0,0,width,y+24);ops.forEach(op=>op(ctx));
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob){status.textContent='未能產生圖片，請重試。';return}
- const file=new File([blob],'AVA-Medical.png',{type:'image/png'});if(share&&navigator.canShare?.({files:[file]})&&navigator.share){try{await navigator.share({files:[file],title:'醫療保障概要'});status.textContent='已開啟分享。';return}catch(error){if(error.name==='AbortError')return}}
+ const file=new File([blob],'AVA-Medical.png',{type:'image/png'});
+ if(share&&navigator.canShare?.({files:[file]})&&navigator.share){try{await navigator.share({files:[file],title:data.title});status.textContent='已開啟分享。';return}catch(error){if(error.name==='AbortError')return}}
  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent=share?'裝置未支援圖片分享，已改為下載。':'已開始下載 PNG。';
 }
 function hasCompanyMedical(){if(state.planHubOpen||state.planHubSection==='claims')return state.answers.hubCompany==='yes';if(state.journey==='emotional')return (state.answers.M05||[]).includes('company');const v=state.answers.R02||state.answers.r02||state.answers.ready_existing||'';return v==='company_medical'}
@@ -351,6 +412,6 @@ function registerMedicalServiceWorker(){
   return navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(registration=>registration.update());
 }
 function setMedicalHeaderExpanded(expanded){const toggle=$('#headerToggle'),header=$('.app-header');if(!toggle||!header||typeof toggle.setAttribute!=='function')return;header.hidden=!expanded;toggle.setAttribute('aria-expanded',String(expanded));toggle.setAttribute('aria-label',expanded?'收合頂欄':'展開頂欄');toggle.textContent=expanded?'⌃':'⌄'}
-setEntry();{const toggle=$('#headerToggle'),header=$('.app-header');if(state.entry==='frontend'&&toggle&&header){header.id='medicalHeader';toggle.setAttribute('aria-controls',header.id);toggle.hidden=false;setMedicalHeaderExpanded(false);toggle.addEventListener('click',()=>setMedicalHeaderExpanded(header.hidden))}}$$('[data-journey]').forEach(b=>b.onclick=()=>startJourney(b.dataset.journey));$('#directPlansBtn')?.addEventListener('click',()=>{startJourneyAtPage('ready','R07');state.directPlanEntry=true;renderPage();persistJourneySession()});$('#viewPlansBtn')?.addEventListener('click',openPlanHub);$('#backBtn').onclick=goBack;$('#nextBtn').onclick=()=>{const page=journeyPages(state.journey)[state.index];if(state.journey==='emotional'&&pageId(page)==='P05')openPlanHub();else navigateJourney(1)};$('#editBtn').onclick=()=>setMode('edit');$('#previewBtn').onclick=()=>setMode('preview');$('#saveBtn').onclick=saveOverrides;$('#cancelBtn').onclick=()=>{state.draftText={};setMode('use');renderPage()};$('#adminClose')?.addEventListener('click',renderHome);$('#refreshBtn').onclick=async()=>{localStorage.removeItem(CACHE_KEY);await bootstrap({render:false});showAdmin()};registerMedicalServiceWorker().catch(error=>console.warn('[AVA Medical] Service worker registration/update failed:',error));async function initializeAdmin(){await authorizeAdmin();if(state.adminAuthorized){await bootstrap({render:false});renderEntry()}}(async()=>{if(state.entry==='admin')await initializeAdmin();else await bootstrap()})();
+setEntry();{const toggle=$('#headerToggle'),header=$('.app-header');if(state.entry==='frontend'&&toggle&&header){header.id='medicalHeader';toggle.setAttribute('aria-controls',header.id);toggle.hidden=false;setMedicalHeaderExpanded(false);toggle.addEventListener('click',()=>setMedicalHeaderExpanded(header.hidden))}}$$('[data-journey]').forEach(b=>b.onclick=()=>startJourney(b.dataset.journey));$('#directPlansBtn')?.addEventListener('click',()=>{startJourneyAtPage('ready','R07');state.directPlanEntry=true;state.planHubSection='claims';renderPage({scrollToTop:true});persistJourneySession()});$('#viewPlansBtn')?.addEventListener('click',openPlanHub);$('#backBtn').onclick=goBack;$('#nextBtn').onclick=()=>{const page=journeyPages(state.journey)[state.index];if(state.journey==='emotional'&&pageId(page)==='P05')openPlanHub();else navigateJourney(1)};$('#editBtn').onclick=()=>setMode('edit');$('#previewBtn').onclick=()=>setMode('preview');$('#saveBtn').onclick=saveOverrides;$('#cancelBtn').onclick=()=>{state.draftText={};setMode('use');renderPage()};$('#adminClose')?.addEventListener('click',renderHome);$('#refreshBtn').onclick=async()=>{localStorage.removeItem(CACHE_KEY);await bootstrap({render:false});showAdmin()};registerMedicalServiceWorker().catch(error=>console.warn('[AVA Medical] Service worker registration/update failed:',error));async function initializeAdmin(){await authorizeAdmin();if(state.adminAuthorized){await bootstrap({render:false});renderEntry()}}(async()=>{if(state.entry==='admin')await initializeAdmin();else await bootstrap()})();
 $('#backBtn').onclick=goBack;
 
