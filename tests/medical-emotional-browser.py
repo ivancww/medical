@@ -84,7 +84,8 @@ try:
             page.wait_for_function("Array.from(document.querySelectorAll('.medical-scene-cards img')).length === 4 && Array.from(document.querySelectorAll('.medical-scene-cards img')).every(img => img.naturalWidth > 0)")
             page.locator('#autonomyYes').click()
             page.locator('[data-hub-section="premiums"]').click()
-            page.locator('#generateMedicalPosterBtn').click()
+            page.locator('#premiumVitality').check()
+            page.locator('[data-hub-section="poster"]').click()
             screenshot(page,'poster',width)
             with page.expect_download() as downloaded:
                 page.locator('#medicalPosterSave').click()
@@ -181,7 +182,7 @@ try:
                 page.locator('[data-medical-branch=private]').click()
                 page.wait_for_function("document.querySelectorAll('[data-private-choice] img').length === 4 && Array.from(document.querySelectorAll('[data-private-choice] img')).every(img => img.naturalWidth > 0)")
                 page.evaluate("state.official.journeyContent=[{content_id:'V14-P02-doctor',title:'希望選擇合適醫生',image_url:'https://example.invalid/unavailable.webp',enabled:true}];renderPage()")
-                page.wait_for_function("document.querySelector('[data-private-choice=doctor] img')?.getAttribute('src') === './assets/journey/choice-doctor.webp' && document.querySelector('[data-private-choice=doctor] img').naturalWidth > 0")
+                page.wait_for_function("document.querySelector('[data-private-choice=doctor] img')?.getAttribute('src') === './assets/journey/private-choice-doctor.png' && document.querySelector('[data-private-choice=doctor] img').naturalWidth > 0")
                 page.locator('#nextBtn').click()
                 page.wait_for_function("document.querySelectorAll('[data-private-cost] img').length === 3 && Array.from(document.querySelectorAll('[data-private-cost] img')).every(img => img.naturalWidth > 0)")
                 page.locator('#nextBtn').click()
