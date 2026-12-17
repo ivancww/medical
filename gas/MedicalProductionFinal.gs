@@ -61,7 +61,8 @@ const MEDICAL_OFFICIAL_DATASETS = Object.freeze({
 const MEDICAL_SHEET_ALIASES = Object.freeze({
   Config: "基本設定", Pages: "流程頁面", Options: "選項設定", Plans: "醫療計劃",
   Claim_Rules: "索償規則", Claim_Cases: "索償例子", Premium_Settings: "保費設定",
-  Plan_Comparison: "計劃比較", Journey_Content: "醫療情境旅程"
+  Plan_Comparison: "計劃比較", Journey_Content: "醫療情境旅程",
+  OPCEO16000自付額: "其他方案16000自付額", OPCEO25000自付額: "其他方案25000自付額"
 });
 
 function medicalResolveSheet_(ss, name) {
@@ -380,7 +381,7 @@ function premiumTableValue_(row, headers) {
 function readPremiumTables_(ss) {
   const result = {};
   AVA_MEDICAL.PREMIUM_SHEETS.forEach(sheetName => {
-    const rows = readObjectSheet_(ss.getSheetByName(sheetName));
+    const rows = readObjectSheet_(medicalResolveSheet_(ss, sheetName));
     const headers = rows.length ? Object.keys(rows[0]) : [];
     const table = {};
     rows.forEach(row => {

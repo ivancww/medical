@@ -15,9 +15,11 @@ The PR source `gas/MedicalProductionFinal.gs` adds aliases while preserving exis
 | Premium_Settings | 保費設定 |
 | Plan_Comparison | 計劃比較 |
 | Journey_Content | 醫療情境旅程 |
+| OPCEO16000自付額 | 其他方案16000自付額 |
+| OPCEO25000自付額 | 其他方案25000自付額 |
 
-Keep existing premium tab names and product codes: their values are API lookup keys. Deploy the compatible GAS first, verify reads and authorized Admin writes on English tabs, rename the nine tabs in place, and repeat read/write verification against Chinese names. Do not create parallel English and Chinese tabs; the resolver deliberately rejects duplicates.
+Keep the other nine premium tabs, which already use Chinese names. The two renamed premium sheets retain their original OPCEO lookup keys in the API; no calculation or product mapping changes. Deploy the compatible GAS first, verify reads and authorized Admin writes on English tabs, rename the eleven tabs in place, and repeat read/write verification against Chinese names. Do not create parallel English and Chinese tabs; the resolver deliberately rejects duplicates.
 
 Before removing any old journey rows, back up their original values and compare every content ID with the actual active flow, all Official reads, Admin editing, current deployed app and the PR. In particular `M02-*`, `M04-*`, `M03-*`, `V14-*` and cost qualification fields are consumed by the current journey and must not be deleted merely because their IDs appear old. Finish this reconciliation before applying deletions. Keep schema headers and product data intact.
 
-The five selected image concepts use built-in app assets. Their corresponding Sheet image_url cells were empty when checked on 2026-12-17; other records and the original Admin configuration remain intact.
+The five selected image concepts use built-in app assets. Their corresponding Sheet image_url cells were empty when checked on 2026-12-17; hide the ineffective URL editor for these specific cards while keeping all other Admin domains and write controls intact.

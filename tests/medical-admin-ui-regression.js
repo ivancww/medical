@@ -11,8 +11,14 @@ const css = fs.readFileSync('styles.css', 'utf8');
 const context = {};
 context.window = context;
 context.globalThis = context;
-vm.runInNewContext(ui, context, { filename: 'medical-official-sync.js' });
+vm.runInNewContext(ui.replace('global.MedicalOfficialSync = Object.freeze({', 'global.testEditableFields = editableFields; global.MedicalOfficialSync = Object.freeze({'), context, { filename: 'medical-official-sync.js' });
 const sync = context.MedicalOfficialSync;
+for (const id of ['V14-P02-doctor', 'V14-P02-time', 'V14-P02-treatment', 'V14-P05-bank', 'V14-P05-plans', 'M04-doctor', 'M04-time', 'M04-treatment']) {
+  const fields = context.testEditableFields({content_id:id, kind:'card', title:'例子', image_url:'', enabled:true}, sync.definition('journeyContent'));
+  assert(!fields.includes('image_url'));
+  assert(fields.includes('title'));
+}
+assert(context.testEditableFields({content_id:'V14-P02-ward', kind:'card', image_url:''}, sync.definition('journeyContent')).includes('image_url'));
 const expected = [
   ['pages', '頁面設定'], ['options', '選項設定'], ['plans', '產品及保障'],
   ['claimRules', '理賠規則'], ['claimCases', '理賠案例'],
