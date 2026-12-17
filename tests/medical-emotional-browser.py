@@ -123,7 +123,8 @@ try:
             page.locator('#premiumAge').fill('35')
             page.locator('#premiumAge').dispatch_event('change')
             assert page.locator('[data-product-id=FLEXI].premium-result').get_attribute('aria-pressed') == 'true'
-            page.locator('#generateMedicalPosterBtn').click()
+            page.locator('#premiumVitality').check()
+            page.locator('[data-hub-section="poster"]').click()
             poster=page.locator('#pageCard').inner_text()
             assert '靈活醫療計劃' in poster and 'HK$7,000' in poster and 'HK$6,300' in poster and '月繳' not in poster
             page.evaluate("() => { window.__posterDrawn=[];window.__originalFillText=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(text,...args){window.__posterDrawn.push(String(text));return window.__originalFillText.call(this,text,...args)}; }")
