@@ -95,3 +95,31 @@ assert.equal(sync.validateMutationResult(mutation, { dataset: 'pages', recordId:
 
 console.log('Medical Saving V1.8 Admin workspace regression passed');
 
+
+async function verifyTimedOutOfficialWrites() {
+  const oldRevision = 'a'.repeat(64), newRevision = 'b'.repeat(64);
+  const request = { action: 'updateOfficialRecord', body: { dataset: 'pages', recordId: 'R01', changes: { title: 'Updated' }, expectedVersion: oldRevision } };
+  let writes = 0, reads = 0;
+  const timeout = Object.assign(new Error('timeout'), { code: 'AUTHORIZED_REQUEST_TIMEOUT' });
+  const authorize = async () => { writes++; throw timeout; };
+  const result = await sync.publishOfficial(request, {
+    authorize, pause: async () => {},
+    read: async () => ++reads === 1
+      ? { revision: oldRevision, pages: [{ page_id: 'R01', title: 'Old' }] }
+      : { revision: newRevision, pages: [{ page_id: 'R01', title: 'Updated' }] }
+  });
+  assert.equal(writes, 1, 'A timed-out write is never resubmitted');
+  assert.equal(reads, 2);
+  assert.equal(result.revision, newRevision);
+  await assert.rejects(sync.publishOfficial(request, {
+    authorize, pause: async () => {},
+    read: async () => ({ revision: newRevision, pages: [{ page_id: 'R01', title: 'Different' }] })
+  }), /未能確認寫入結果/);
+  let unexpectedReads = 0;
+  await assert.rejects(sync.publishOfficial(request, {
+    authorize: async () => { throw new Error('permission denied'); },
+    read: async () => { unexpectedReads++; }
+  }), /permission denied/);
+  assert.equal(unexpectedReads, 0);
+}
+verifyTimedOutOfficialWrites().then(() => console.log('Medical timed-out write read-back regression passed')).catch(error => { console.error(error); process.exitCode = 1; });
