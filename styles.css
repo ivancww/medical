@@ -217,3 +217,8 @@
 .card-back-action { display: flex; justify-content: flex-end; margin-top: 18px; }
 .journey-top { justify-content: flex-end; }
 .poster-download-link { display: inline-block; padding: 8px; color: #1e40af; text-decoration: underline; }
+.medical-release-dialog { width: min(520px, calc(100% - 32px)); max-height: calc(100dvh - 48px); overflow: auto; border: 1px solid #cbd5e1; border-radius: 16px; padding: 20px; color: #172033; background: #fff; }
+.medical-release-dialog::backdrop { background: rgb(23 32 51 / 45%); }
+.medical-release-list section { border-top: 1px solid #e2e8f0; padding: 8px 0; }
+.medical-release-list h3, .medical-release-list p { margin: 4px 0; }
+.medical-release-actions { display: flex; flex-wrap: wrap; gap: 8px; }
