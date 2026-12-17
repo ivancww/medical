@@ -78,7 +78,7 @@ def at(page, page_id):
 def retired_claim_illustration(page):
     """Exercise the retained claim illustration renderer without making R06 navigable."""
     page.evaluate("""() => {
-        document.querySelector('#pageCard').innerHTML = readyClaimIllustrationBlock();
+        document.querySelector('#pageCardContent').innerHTML = readyClaimIllustrationBlock();
         const ci = document.querySelector('#claimCostDirect');
         const ed = document.querySelector('#eliteDeductible');
         const wd = document.querySelector('#wiseDeductible');

@@ -66,8 +66,8 @@ assert.match(index, /<details class="admin-system-info"><summary>系統資料<\/
 assert.match(index, /返回 AVA/);
 assert.doesNotMatch(index, /class="admin-head"/);
 assert.doesNotMatch(index, /class="admin-status-bar"/);
-assert.match(index, /medical-official-sync\.js\?v=1\.4\.2/);
-assert.match(index, /app\.js\?v=1\.4\.2/);
+assert.match(index, /medical-official-sync\.js\?v=1\.4\.3/);
+assert.match(index, /app\.js\?v=1\.4\.3/);
 assert.doesNotMatch(auth, /Script Property|session proof|adminSessionProof/);
 assert.match(css, /\.admin-tabs\{[^}]*display:grid/);
 assert.match(css, /grid-template-columns:repeat\(8,minmax\(0,1fr\)\)/);
@@ -76,7 +76,7 @@ assert.match(css, /\.admin-system-info summary/);
 assert.match(css, /@media\(max-width:760px\)/);
 assert.match(css, /@media\(max-width:430px\)/);
 assert.match(app, /MedicalOfficialSync\.mount/);
-assert.match(app, /APP_VERSION=window\.AVA_MEDICAL_VERSION\|\|'v1\.4\.2'/);
+assert.match(app, /APP_VERSION=window\.AVA_MEDICAL_VERSION\|\|'v1\.4\.3'/);
 
 const official = {
   pages: [{ page_id: 'R01', title: 'Concern', enabled: true, unknown: { keep: true } }],
@@ -123,3 +123,4 @@ async function verifyTimedOutOfficialWrites() {
   assert.equal(unexpectedReads, 0);
 }
 verifyTimedOutOfficialWrites().then(() => console.log('Medical timed-out write read-back regression passed')).catch(error => { console.error(error); process.exitCode = 1; });
+

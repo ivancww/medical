@@ -59,7 +59,11 @@ try:
             page.locator('[data-medical-branch="public"]').click()
             assert '公立醫療主要由醫療系統' in page.locator('#pageCard h2').inner_text()
             page.wait_for_function("document.querySelectorAll('.medical-scene-cards img').length === 4 && Array.from(document.querySelectorAll('.medical-scene-cards img')).every(img => img.naturalWidth > 0)")
-            assert '示意圖' in page.locator('[data-medical-choice=ward]').inner_text()
+            assert page.locator('.photo-credit').count() == 0
+            for key, filename in [('ward','public-ward-owner.jpeg'),('treatment','public-investigation-owner.jpeg'),('consult','public-consult-owner.jpeg')]:
+                assert filename in page.locator(f'[data-medical-choice={key}] img').get_attribute('src')
+            assert page.locator('#pageCard #backBtn').count() == 1
+            assert page.locator('.medical-scene-cards img').first.evaluate("e=>getComputedStyle(e).objectFit === 'contain' && Math.abs(e.clientWidth/e.clientHeight-e.naturalWidth/e.naturalHeight)<0.04")
             screenshot(page,'public-arrangements',width)
             if width >= 768:
                 print('LAYOUT', width, height, 'M02', page.evaluate('({height:document.documentElement.scrollHeight, width:document.documentElement.scrollWidth})'), flush=True)
@@ -87,15 +91,18 @@ try:
             page.locator('#premiumVitality').check()
             page.locator('[data-hub-section="poster"]').click()
             screenshot(page,'poster',width)
+            page.locator('#medicalPosterSave').click()
+            page.wait_for_selector('.poster-download-link')
+            assert page.locator('.poster-download-link').count() == 2
             with page.expect_download() as downloaded:
-                page.locator('#medicalPosterSave').click()
-            assert downloaded.value.suggested_filename == 'AVA-Medical.png'
+                page.locator('.poster-download-link').first.click()
+            assert downloaded.value.suggested_filename == 'AVA-Medical-1.png'
             destination = Path('/tmp') / f'ava-medical-{width}.png'
             downloaded.value.save_as(destination)
             assert destination.read_bytes().startswith(b'\x89PNG\r\n\x1a\n')
-            page.evaluate("Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true}); Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.__sharedFile=data.files[0].name}})")
+            page.evaluate("Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true}); Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.__sharedFiles=data.files.map(f=>f.name)}})")
             page.locator('#medicalPosterShare').click()
-            page.wait_for_function("window.__sharedFile === 'AVA-Medical.png'")
+            page.wait_for_function("window.__sharedFiles?.length === 2")
             page.locator('#returnGuidedFlowBtn').click()
             page.locator('#autonomyNo').click()
             assert page.locator('#home').is_visible()

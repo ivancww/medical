@@ -47,11 +47,11 @@ assert.doesNotMatch(sync, /MedicalAdminAuth\?\.getSessionProof\?\.\(\)/);
 assert.match(sync, /publishOfficial\(\{ action: "updateOfficialRecord"/);
 assert.match(sync, /official-verification/);
 assert.match(sync, /pendingBrochureUploads\.delete\(recordIdValue\)/);
-assert.match(index, /medical-firebase-bootstrap\.js\?v=1\.4\.2/);
-assert.match(index, /medical-firebase\.js\?v=1\.4\.2/);
-assert.match(sw, /medical-firebase-bootstrap\.js\?v=1\.4\.2/);
-assert.match(sw, /medical-firebase\.js\?v=1\.4\.2/);
-assert.match(sw, /medical-firebase-module\.js\?v=1\.4\.2/);
+assert.match(index, /medical-firebase-bootstrap\.js\?v=1\.4\.3/);
+assert.match(index, /medical-firebase\.js\?v=1\.4\.3/);
+assert.match(sw, /medical-firebase-bootstrap\.js\?v=1\.4\.3/);
+assert.match(sw, /medical-firebase\.js\?v=1\.4\.3/);
+assert.match(sw, /medical-firebase-module\.js\?v=1\.4\.3/);
 
 assert.match(rules, /match \/critical-illness\/official\/\{planId\}\/\{allPaths=\*\*\}[\s\S]*?allow read: if true;[\s\S]*?allow create, update: if validMedia\(\);[\s\S]*?allow delete: if false;/);
 assert.match(rules, /match \/critical-illness\/users\/\{userScope\}\/\{allPaths=\*\*\}/);
@@ -60,3 +60,4 @@ assert.match(rules, /match \/\{allPaths=\*\*\} \{[\s\S]*?allow read, write: if f
 assert.doesNotMatch(`${orchestration}\n${bootstrap}\n${provider}`, /PRIVATE KEY|service-account|custom-token|signInWithCustomToken/i);
 
 console.log('Medical CI-v0.6.5 Firebase three-layer architecture regression PASS');
+
