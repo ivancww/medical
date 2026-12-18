@@ -1,10 +1,21 @@
 {
   "appId": "medical",
-  "appVersion": "v1.4.6",
+  "appVersion": "v1.4.7",
   "releaseType": "patch",
-  "scope": "Public medical scenario image replacement",
+  "scope": "Private medical concern scenario cards",
   "published": true,
   "releases": [
+    {
+      "id": "medical-v1.4.7",
+      "version": "v1.4.7",
+      "date": "2026-12-18",
+      "title": "私家醫療費用顧慮情境",
+      "published": true,
+      "changes": [
+        "更新 P05 主題及四張顧慮卡片，配合指定圖片。",
+        "圖片統一為 1600 × 1200 並加入離線快取。"
+      ]
+    },
     {
       "id": "medical-v1.4.6",
       "version": "v1.4.6",

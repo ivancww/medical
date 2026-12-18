@@ -8,7 +8,7 @@ assert.equal(release.compare('v1.4.5','v1.4.5'),0);
 assert.equal(release.compare('bad','v1.4.5'),null);
 for(const invalid of [{...manifest,published:false},{...manifest,appId:'other'},{...manifest,releases:[]},{...manifest,releases:[{...manifest.releases[0],changes:[]}]}])assert(!release.validate(invalid));
 assert.equal(release.unread(manifest,null,manifest.appVersion).length,0);
-assert.equal(release.unread(manifest,{version:'v1.4.5'},manifest.appVersion).length,1);
+assert.equal(release.unread(manifest,{version:'v1.4.5'},manifest.appVersion).length,2);
 assert.equal(release.unread(manifest,{version:manifest.appVersion},manifest.appVersion).length,0);
 class Element{
  constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.events={};this.textContent=''}
@@ -43,7 +43,7 @@ async function run(){
  let dialog=ctx2.document.body.children.at(-1);assert.equal(dialog.children[0].textContent,'更新通知');
  dialog.children.at(-1).children[0].onclick();
  assert.equal(JSON.parse(localStorage.getItem('ava.medical.release.ack.v1' )).version,manifest.appVersion);
- response={...manifest,appVersion:'v1.4.7',releases:[{...manifest.releases[0],id:'medical-v1.4.7',version:'v1.4.7'},...manifest.releases]};
+ response={...manifest,appVersion:'v1.4.8',releases:[{...manifest.releases[0],id:'medical-v1.4.8',version:'v1.4.8'},...manifest.releases]};
  const ctx3={...ctx,document:{...document,body:new Element('body')}};ctx3.window=ctx3;vm.createContext(ctx3);vm.runInContext(source,ctx3);
  draft=true;ctx3.MedicalRelease.start({version:manifest.appVersion,hasDraft:()=>draft,saveDraft:()=>{draft=false;saved++}});await flush();
  dialog=ctx3.document.body.children.at(-1);assert.equal(dialog.children[0].textContent,'必須更新');
