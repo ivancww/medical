@@ -15,6 +15,7 @@ assert.match(html, /<\/article><div class="nav-actions medical-journey-navigatio
 assert.match(css, /\.medical-home-stage, \.medical-journey-stage\s*\{[^}]*box-shadow:\s*none/);
 assert.match(css, /\.medical-journey-navigation \.card-back-action\s*\{\s*margin:\s*0 auto 0 0/);
 assert.match(css, /\.option-card img,\s*#pageCard\[data-medical-scene\] \.cost-card img\s*\{[^}]*object-fit:\s*contain/);
+assert.match(css, /max-height: none; aspect-ratio: 16 \/ 10;/);
 assert.match(css, /grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
 assert.match(app, /\$\('#backBtn'\)\.onclick=goBack/);
 assert.match(read('medical-release.js'), /getElementById\('medicalReleaseHistory'\)/);
