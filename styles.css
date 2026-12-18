@@ -257,13 +257,13 @@
 #pageCard[data-medical-scene] .option-card img,
 #pageCard[data-medical-scene] .cost-card img {
   display: block; float: none; width: 100%; height: auto;
-  max-height: min(38dvh, 420px); aspect-ratio: 1 / 1;
+  max-height: none; aspect-ratio: 16 / 10;
   object-fit: contain; background: #f1f5f9; border-radius: 10px;
   margin: 0 0 8px;
 }
 #pageCard[data-medical-scene] .medical-scene-placeholder {
-  width: 100%; height: auto; aspect-ratio: 1 / 1;
-  max-height: min(38dvh, 420px);
+  width: 100%; height: auto; aspect-ratio: 16 / 10;
+  max-height: none;
 }
 .medical-journey-navigation { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 .medical-journey-navigation .card-back-action { margin: 0 auto 0 0; }
