@@ -9,7 +9,7 @@ for(const p of d.plans){assert.equal(p.features.length,8);assert(p.rows.some(x=>
 assert.equal(d.plans[1].conditions.length,3);
 assert.deepEqual(Array.from(ctx.medicalPosterPages(d.plans),p=>p.length),[2,1]);
 state.wiseConditions.preapproval=false;state.planVisibility.ELITE=false;d=ctx.medicalPosterData();assert(d.plans[0].rows.includes('房級：普通房'));assert.equal(d.plans[0].conditions[2].met,false);
-assert.match(index,/<article id="pageCard"[\s\S]*class="card-back-action"[\s\S]*id="backBtn"[\s\S]*<\/article>/);
+assert.match(index,/<\/article><div class="nav-actions medical-journey-navigation"><div class="card-back-action"><button type="button" id="backBtn"/);
 for(const file of ['public-ward-owner.jpeg','public-investigation-owner.jpeg','public-consult-owner.jpeg']){assert(fs.existsSync('assets/journey/'+file));assert(sw.includes(file))}
 assert.match(css,/height: auto;[\s\S]*object-fit: contain/);
 assert.doesNotMatch(app,/Northwick Park Hospital|英國公營醫院病房照片/);
