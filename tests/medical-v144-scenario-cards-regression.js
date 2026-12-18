@@ -31,3 +31,16 @@ for (const name of ["public-doctor-choice.webp","public-autonomy-doctor.webp","p
   assert.ok(read('sw.js').includes(name), name+' is precached');
   assert.ok(fs.existsSync('assets/journey/'+name), name+' is bundled');
 }
+
+ // P05 concern images must remain distinct, bundled, sized and available offline.
+ for (const key of ['planning','lifestyle','family','reserves']) {
+  const name='private-concern-'+key+'.webp';
+  assert.ok(app.includes(name), name+' is mapped');
+  assert.ok(read('sw.js').includes(name), name+' is precached');
+  const image=fs.readFileSync('assets/journey/'+name);
+  assert.equal(image.toString('ascii',0,4),'RIFF');
+  assert.equal(image.toString('ascii',8,16),'WEBPVP8 ');
+  assert.equal(image.readUInt16LE(26)&0x3fff,1600);
+  assert.equal(image.readUInt16LE(28)&0x3fff,1200);
+ }
+ assert.match(app,/可能要面對未來大幅上升的醫療費用/);

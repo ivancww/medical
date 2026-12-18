@@ -171,11 +171,15 @@ try:
             page.locator('#nextBtn').click()
             assert page.evaluate("state.medicalCostScenario") == 'pci'
             page.locator('#nextBtn').click()
-            page.wait_for_function("document.querySelectorAll('[data-private-choice] img').length === 3 && Array.from(document.querySelectorAll('[data-private-choice] img')).every(img => img.naturalWidth > 0)")
+            page.wait_for_function("document.querySelectorAll('[data-private-choice] img').length === 4 && Array.from(document.querySelectorAll('[data-private-choice] img')).every(img => img.naturalWidth > 0)")
             screenshot(page,'financial-impact',width)
             assert page.locator('#viewPlansBtn').is_hidden()
             assert page.locator('#nextBtn').inner_text() == '繼續'
-            assert len(set(page.locator('[data-private-choice] img').evaluate_all("xs=>xs.map(x=>x.getAttribute('src'))"))) == 3
+            assert len(set(page.locator('[data-private-choice] img').evaluate_all("xs=>xs.map(x=>x.getAttribute('src'))"))) == 4
+            assert '醫療費用' in page.locator('#pageCardContent h2').inner_text()
+            assert page.locator('[data-private-choice]').all_inner_texts() == ['打亂規劃／部署', '被迫降低生活質素', '成為家人負擔', '被迫動用儲備']
+            page.locator('[data-private-choice="family"]').click()
+            assert page.locator('[data-private-choice="family"]').get_attribute('aria-pressed') == 'true'
 
             page.locator('#nextBtn').click()
             assert page.locator('[data-hub-section="plans"]').is_visible()
@@ -209,7 +213,7 @@ try:
                 page.wait_for_function("document.querySelectorAll('[data-private-cost] img').length === 3 && Array.from(document.querySelectorAll('[data-private-cost] img')).every(img => img.naturalWidth > 0)")
                 page.locator('#nextBtn').click()
                 page.locator('#nextBtn').click()
-                page.wait_for_function("document.querySelectorAll('[data-private-choice] img').length === 3 && Array.from(document.querySelectorAll('[data-private-choice] img')).every(img => img.naturalWidth > 0)")
+                page.wait_for_function("document.querySelectorAll('[data-private-choice] img').length === 4 && Array.from(document.querySelectorAll('[data-private-choice] img')).every(img => img.naturalWidth > 0)")
             print('PASS emotional journey, PNG and viewport', width, height, flush=True)
             context.close()
         browser.close()

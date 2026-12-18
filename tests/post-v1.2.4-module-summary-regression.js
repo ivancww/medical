@@ -44,7 +44,7 @@ const nodes = new Map();
 const fakeNode = () => ({ hidden: false, textContent: '', innerHTML: '', dataset: {}, className: '', setAttribute() {}, addEventListener() {} });
 const context = {
   window: {
-    AVA_MEDICAL_VERSION: 'v1.4.6',
+    AVA_MEDICAL_VERSION: 'v1.4.7',
     AVA_MEDICAL_BUILD: 'test',
     AVAMedicalProductData: {
       getProductData: () => [
