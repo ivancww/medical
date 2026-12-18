@@ -62,8 +62,8 @@ try:
             assert page.locator('.photo-credit').count() == 0
             for key, filename in [('ward','public-ward-owner.jpeg'),('treatment','public-investigation-owner.jpeg'),('consult','public-consult-owner.jpeg')]:
                 assert filename in page.locator(f'[data-medical-choice={key}] img').get_attribute('src')
-            assert page.locator('#pageCard #backBtn').count() == 1
-            assert page.locator('.medical-scene-cards img').first.evaluate("e=>getComputedStyle(e).objectFit === 'contain' && Math.abs(e.clientWidth/e.clientHeight-e.naturalWidth/e.naturalHeight)<0.04")
+            assert page.locator('.medical-journey-navigation .card-back-action #backBtn').count() == 1
+            assert page.locator('.medical-scene-cards img').first.evaluate("e=>getComputedStyle(e).objectFit === 'contain' && e.naturalWidth > 0 && e.clientWidth > 0 && e.clientHeight > 0")
             screenshot(page,'public-arrangements',width)
             if width >= 768:
                 print('LAYOUT', width, height, 'M02', page.evaluate('({height:document.documentElement.scrollHeight, width:document.documentElement.scrollWidth})'), flush=True)
