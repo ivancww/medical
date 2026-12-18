@@ -12,6 +12,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Run Medical scenario card navigation regression
+        run: node tests/medical-v144-scenario-cards-regression.js
       - name: Run Medical journey presentation regression
         run: node tests/medical-journey-presentation-regression.js
       - name: Verify Medical sheet name aliases
