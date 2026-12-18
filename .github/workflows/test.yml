@@ -12,6 +12,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Run Medical scenario card navigation regression
+        run: node tests/medical-v144-scenario-cards-regression.js
       - name: Run Medical journey presentation regression
         run: node tests/medical-journey-presentation-regression.js
       - name: Verify Medical sheet name aliases
@@ -155,7 +157,7 @@ jobs:
           node tests/notready-cost-funding-routing-regression.js
       - name: Verify PWA and fixed contracts
         run: |
-          node -e "const fs=require('fs');const m=JSON.parse(fs.readFileSync('manifest.json'));if(m.display!=='standalone'||m.scope!=='/medical/')process.exit(1);const sw=fs.readFileSync('sw.js','utf8');for(const asset of ['claim-engine.js','medical-admin-auth.js?v=1.4.3','medical-firebase-bootstrap.js?v=1.4.3','medical-official-sync.js?v=1.4.3','ava-admin-connector.mjs?v=1.4.3','medical-firebase.js?v=1.4.3','medical-firebase-module.js?v=1.4.3','product-data.js','ready-product.css','release-version.json'])if(!sw.includes(asset))process.exit(1);const html=fs.readFileSync('index.html','utf8');for(const asset of ['medical-admin-auth.js?v=1.4.3','medical-firebase-bootstrap.js?v=1.4.3','medical-official-sync.js?v=1.4.3','medical-firebase.js?v=1.4.3','product-data.js','ready-product.css'])if(!html.includes(asset))process.exit(1);const p=fs.readFileSync('docs/PRODUCT-RULES.md','utf8');for(const s of ['Adult Medical only','Fixed pages','Ready journey','Not Ready journey'])if(!p.includes(s))process.exit(1);"
+          node -e "const fs=require('fs');const v=JSON.parse(fs.readFileSync('release-version.json')).appVersion.slice(1);const m=JSON.parse(fs.readFileSync('manifest.json'));if(m.display!=='standalone'||m.scope!=='/medical/')process.exit(1);const sw=fs.readFileSync('sw.js','utf8');for(const asset of ['claim-engine.js','medical-admin-auth.js?v='+v+'','medical-firebase-bootstrap.js?v='+v+'','medical-official-sync.js?v='+v+'','ava-admin-connector.mjs?v='+v+'','medical-firebase.js?v='+v+'','medical-firebase-module.js?v='+v+'','product-data.js','ready-product.css','release-version.json'])if(!sw.includes(asset))process.exit(1);const html=fs.readFileSync('index.html','utf8');for(const asset of ['medical-admin-auth.js?v='+v+'','medical-firebase-bootstrap.js?v='+v+'','medical-official-sync.js?v='+v+'','medical-firebase.js?v='+v+'','product-data.js','ready-product.css'])if(!html.includes(asset))process.exit(1);const p=fs.readFileSync('docs/PRODUCT-RULES.md','utf8');for(const s of ['Adult Medical only','Fixed pages','Ready journey','Not Ready journey'])if(!p.includes(s))process.exit(1);"
 
 
   browser-regression:
@@ -179,7 +181,7 @@ jobs:
       - name: Test Ready journey, Plan Hub and responsive presentation
         env:
           AVA_MOTHER_ROOT: ${{ github.workspace }}/.qa-mother
-          MEDICAL_QA_SCREENSHOTS: ${{ runner.temp }}/medical-v1.4.3-screenshots
+          MEDICAL_QA_SCREENSHOTS: ${{ runner.temp }}/medical-v1.4.4-screenshots
         run: |
           python tests/ready-product-browser.py
           python tests/guided-plan-hub-browser.py
@@ -187,7 +189,7 @@ jobs:
       - name: Verify comparison cache/UI with a captured live payload (read only)
         env:
           AVA_MOTHER_ROOT: ${{ github.workspace }}/.qa-mother
-          MEDICAL_QA_SCREENSHOTS: ${{ runner.temp }}/medical-v1.4.3-screenshots
+          MEDICAL_QA_SCREENSHOTS: ${{ runner.temp }}/medical-v1.4.4-screenshots
           MEDICAL_LIVE_OFFICIAL_PATH: ${{ runner.temp }}/medical-official.json
         run: |
           curl -fsSL --retry 2 --max-time 20 "https://script.google.com/macros/s/AKfycbzOOtrQy-LfaMlTuLhJJD0ibfSuns4mkF4rWhn6BBTekb09O_UG9-aYH-JGMDZ1lekejw/exec" -o "$MEDICAL_LIVE_OFFICIAL_PATH"
@@ -197,8 +199,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: medical-v1.4.3-browser-screenshots
-          path: ${{ runner.temp }}/medical-v1.4.3-screenshots
+          name: medical-v1.4.4-browser-screenshots
+          path: ${{ runner.temp }}/medical-v1.4.4-screenshots
 
 
   release-governance:

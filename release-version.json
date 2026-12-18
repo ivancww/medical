@@ -1,10 +1,22 @@
 {
   "appId": "medical",
-  "appVersion": "v1.4.3",
+  "appVersion": "v1.4.4",
   "releaseType": "patch",
-  "scope": "Public hospital imagery, card navigation and complete multi-plan PNG summaries",
+  "scope": "Responsive scenario cards and journey navigation",
   "published": true,
   "releases": [
+    {
+      "id": "medical-v1.4.4",
+      "version": "v1.4.4",
+      "date": "2026-12-18",
+      "title": "醫療情境卡片及導覽更新",
+      "published": true,
+      "changes": [
+        "情境卡片使用橫向 16:10 圖框，圖片隨畫面縮放並完整顯示。",
+        "移除旅程外層大卡片，返回鍵移到導覽左下方。",
+        "更新紀錄移至頁底，頂欄保留返回 AVA。"
+      ]
+    },
     {
       "id": "medical-v1.4.3",
       "version": "v1.4.3",

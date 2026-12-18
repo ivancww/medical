@@ -15,33 +15,33 @@
 <body>
 <div class="app-shell ava-shell" data-ava-mode="use">
 <button type="button" id="headerToggle" class="medical-header-toggle" aria-expanded="false" aria-label="展開頂欄" hidden>⌄</button>
-<header class="app-header"><div class="app-header-identity"><div class="eyebrow">AVA MEDICAL</div><h1 id="appTitle">成人醫療規劃</h1><small id="adminLabel" class="app-admin-label" hidden>Admin · 官方設定</small><small id="appVersion" class="app-version" aria-label="醫療 App 版本"></small></div><div class="header-actions"><button id="medicalReleaseHistory" type="button" class="ava-button ava-button--secondary">更新紀錄</button><button id="editBtn" hidden class="ava-button ava-button--secondary ava-agent-only">編輯</button><a class="ava-button ava-button--secondary" href="https://ivancww.github.io/avaplatform/">返回 AVA</a></div></header>
+<header class="app-header"><div class="app-header-identity"><div class="eyebrow">AVA MEDICAL</div><h1 id="appTitle">成人醫療規劃</h1><small id="adminLabel" class="app-admin-label" hidden>Admin · 官方設定</small><small id="appVersion" class="app-version" aria-label="醫療 App 版本"></small></div><div class="header-actions"><button id="editBtn" hidden class="ava-button ava-button--secondary ava-agent-only">編輯</button><a class="ava-button ava-button--secondary" href="https://ivancww.github.io/avaplatform/">返回 AVA</a></div></header>
 <div id="status" class="status ava-agent-only" role="status">正在準備本機資料…</div>
 <nav id="modeBar" class="ava-mode-bar" hidden><strong id="modeLabel">Edit</strong><div><button id="previewBtn">Preview</button><button id="saveBtn">Save Local</button><button id="cancelBtn">Cancel</button></div></nav>
 <main id="main" class="workspace ava-front">
-<section id="home" class="concept">
+<section id="home" class="medical-home-stage">
 <p class="eyebrow">醫療情境</p><h2>一起了解你的醫療選擇</h2>
 <div class="journey-grid home-journey-grid">
 <button type="button" class="journey-card" data-journey="emotional"><strong>了解醫療保險</strong></button>
 <button type="button" class="journey-card" id="directPlansBtn"><strong>直接查看方案</strong></button>
 </div></section>
-<section id="journey" hidden><div class="journey-top ava-agent-only"><div id="progressText"></div></div><article id="pageCard" class="page-card"><div id="pageCardContent"></div><div class="card-back-action"><button type="button" id="backBtn" class="ava-button ava-button--secondary">← 返回</button></div></article><div class="nav-actions"><button id="viewPlansBtn" class="ava-button ava-button--secondary">直接查看方案</button><button id="nextBtn" class="ava-button ava-agent-only">下一步</button></div></section>
+<section id="journey" hidden><div class="journey-top ava-agent-only"><div id="progressText"></div></div><article id="pageCard" class="medical-journey-stage"><div id="pageCardContent"></div></article><div class="nav-actions medical-journey-navigation"><div class="card-back-action"><button type="button" id="backBtn" class="ava-button ava-button--secondary">← 返回</button></div><button id="viewPlansBtn" class="ava-button ava-button--secondary">直接查看方案</button><button id="nextBtn" class="ava-button ava-agent-only">下一步</button></div></section>
 <section id="admin" class="ava-management" hidden><div class="admin-context"><span class="eyebrow">Medical Admin · 官方資料</span><span class="helper">只修改現有 Medical Official Data；所有寫入仍由既有管理授權及 GAS 回讀確認。</span></div>
 <section id="officialSyncPanel" class="intake-panel admin-sync-surface" hidden></section>
 <details class="admin-system-info"><summary>系統資料</summary><div class="admin-system-grid"><div><span class="admin-status-label">官方雲端</span><strong id="cloudInfo">官方資料尚未讀取</strong></div><button id="refreshBtn" class="ava-button ava-button--secondary">重新讀取官方資料</button><p><strong>同步狀態</strong><span>官方資料只會在讀取成功及已確認回讀後更新本機 Official Cache。</span></p><p><strong>安全說明</strong><span>Medical GAS 會再次驗證 AVA Admin session、App ID、欄位、revision 及 read-after-write；前端狀態不是授權。</span></p></div></details>
 </section><section id="adminGate" class="concept" hidden><p class="eyebrow">AVA 管理中心 · 醫療</p><h2>管理入口未能驗證</h2><p id="adminGateMessage" class="support">此管理入口需要由 AVA Studio 驗證後開啟。</p><a class="ava-button ava-button--secondary" href="https://ivancww.github.io/avaplatform/">返回 AVA</a></section>
-</main></div>
+</main><footer class="medical-app-footer"><button id="medicalReleaseHistory" type="button" class="ava-button ava-button--secondary">更新紀錄</button></footer></div>
 <script src="medical-emotional-journey.js"></script>
 <script src="medical-cost-references.js"></script>
 <script src="claim-engine.js"></script>
 <script src="product-data.js"></script>
-<script src="medical-admin-auth.js?v=1.4.3"></script>
-<script src="medical-firebase-bootstrap.js?v=1.4.3"></script>
-<script src="medical-firebase.js?v=1.4.3"></script>
-<script src="medical-official-sync.js?v=1.4.3"></script>
+<script src="medical-admin-auth.js?v=1.4.4"></script>
+<script src="medical-firebase-bootstrap.js?v=1.4.4"></script>
+<script src="medical-firebase.js?v=1.4.4"></script>
+<script src="medical-official-sync.js?v=1.4.4"></script>
 <script src="app-build.js"></script>
 <script src="medical-release.js"></script>
-<script src="app.js?v=1.4.3"></script>
+<script src="app.js?v=1.4.4"></script>
 </body></html>
 
 
