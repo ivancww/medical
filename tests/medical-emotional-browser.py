@@ -51,6 +51,9 @@ try:
             page.locator('[data-journey="emotional"]').click()
             assert page.evaluate("Boolean(document.querySelector('#pageCard').compareDocumentPosition(document.querySelector('#viewPlansBtn')) & Node.DOCUMENT_POSITION_FOLLOWING)")
             assert page.locator('[data-medical-branch]').count() == 2
+            assert page.locator('#viewPlansBtn').is_hidden()
+            assert page.locator('#medicalReleaseFooter').is_hidden()
+            assert page.locator('#backBtn').is_visible()
             assert page.locator('#nextBtn').is_hidden()
             page.evaluate("window.__originalJourneyContent=state.official.journeyContent;state.official.journeyContent=[{content_id:'V14-M01-public',title:'公立醫療',route_target:'private'},{content_id:'V14-M01-private',title:'私人醫療',route_target:'private'}];renderPage()")
             assert page.locator('[data-medical-branch=public]').count() == 1 and page.locator('[data-medical-branch=private]').count() == 1
@@ -87,6 +90,8 @@ try:
             page.locator('#nextBtn').click()
             page.wait_for_function("Array.from(document.querySelectorAll('.medical-scene-cards img')).length === 4 && Array.from(document.querySelectorAll('.medical-scene-cards img')).every(img => img.naturalWidth > 0)")
             page.locator('#autonomyYes').click()
+            assert page.locator('#backBtn').is_hidden()
+            assert page.locator('#medicalReleaseFooter').is_hidden()
             page.locator('[data-hub-section="premiums"]').click()
             page.locator('#premiumVitality').check()
             page.locator('[data-hub-section="poster"]').click()
@@ -108,7 +113,9 @@ try:
             assert page.locator('#home').is_visible()
             page.locator('#directPlansBtn').click()
             assert page.locator('#viewPlansBtn').is_hidden() and page.locator('#nextBtn').is_hidden()
-            page.locator('#backBtn').click()
+            assert page.locator('#backBtn').is_hidden()
+            assert page.locator('#medicalReleaseFooter').is_hidden()
+            page.locator('#returnGuidedFlowBtn').click()
             assert page.locator('#home').is_visible()
             page.locator('#directPlansBtn').click()
             page.locator('[data-hub-section=claims]').click()
@@ -160,7 +167,7 @@ try:
             page.wait_for_function("document.querySelectorAll('[data-private-choice] img').length === 3 && Array.from(document.querySelectorAll('[data-private-choice] img')).every(img => img.naturalWidth > 0)")
             screenshot(page,'financial-impact',width)
             assert page.locator('#viewPlansBtn').is_hidden()
-            assert page.locator('#nextBtn').inner_text() == '查看方案'
+            assert page.locator('#nextBtn').inner_text() == '繼續'
             assert len(set(page.locator('[data-private-choice] img').evaluate_all("xs=>xs.map(x=>x.getAttribute('src'))"))) == 3
 
             page.locator('#nextBtn').click()

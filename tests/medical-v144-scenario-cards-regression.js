@@ -5,7 +5,7 @@ const html = read('index.html');
 const css = read('styles.css');
 const app = read('app.js');
 const header = html.match(/<header class="app-header">([\s\S]*?)<\/header>/)[1];
-const footer = html.match(/<footer class="medical-app-footer">([\s\S]*?)<\/footer>/)[1];
+const footer = html.match(/<footer id="medicalReleaseFooter" class="medical-app-footer">([\s\S]*?)<\/footer>/)[1];
 assert.doesNotMatch(header, /medicalReleaseHistory|更新紀錄/);
 assert.match(header, /返回 AVA/);
 assert.match(footer, /id="medicalReleaseHistory"/);
@@ -20,3 +20,7 @@ assert.match(css, /grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
 assert.match(app, /\$\('#backBtn'\)\.onclick=goBack/);
 assert.match(read('medical-release.js'), /getElementById\('medicalReleaseHistory'\)/);
 console.log('Medical scenario cards and navigation regression passed');
+
+assert.match(app, /function syncMedicalJourneyChrome\(inHub=false\)/);
+assert.match(app, /textContent='繼續'/);
+assert.match(html, /id="medicalReleaseFooter"/);
