@@ -1,10 +1,21 @@
 {
   "appId": "medical",
-  "appVersion": "v1.4.5",
+  "appVersion": "v1.4.6",
   "releaseType": "patch",
-  "scope": "Journey and plan navigation cleanup",
+  "scope": "Public medical scenario image replacement",
   "published": true,
   "releases": [
+    {
+      "id": "medical-v1.4.6",
+      "version": "v1.4.6",
+      "date": "2026-12-18",
+      "title": "公立醫療情境圖片更新",
+      "published": true,
+      "changes": [
+        "更新 M02 醫生選擇及 M04 四張自主醫療情境圖片。",
+        "新圖片統一為 1600 × 1200，加入離線快取。"
+      ]
+    },
     {
       "id": "medical-v1.4.5",
       "version": "v1.4.5",

@@ -1,6 +1,6 @@
 const OFFICIAL_API='https://script.google.com/macros/s/AKfycbzOOtrQy-LfaMlTuLhJJD0ibfSuns4mkF4rWhn6BBTekb09O_UG9-aYH-JGMDZ1lekejw/exec';
 const CACHE_KEY='ava.medical.official.v1',OVERRIDE_KEY='ava.medical.user.overrides.v1';
-const APP_VERSION=window.AVA_MEDICAL_VERSION||'v1.4.5',APP_BUILD=window.AVA_MEDICAL_BUILD||'local';
+const APP_VERSION=window.AVA_MEDICAL_VERSION||'v1.4.6',APP_BUILD=window.AVA_MEDICAL_BUILD||'local';
 const AVA_PLATFORM_URL='https://ivancww.github.io/avaplatform/';
 const DIRECT_ADVANCE_PAGES=['R01','R02','N01','N02','N05','N07'];
 const READY_PAGE_ORDER=['R01','R02','R03','R05','R07','R08','FINAL_SUMMARY'];
@@ -103,15 +103,15 @@ function journeyV140Choices(id,choices){const rows=state.official?.journeyConten
 const PRIVATE_CHOICE_IMAGES={doctor:'private-choice-doctor.png',time:'private-choice-time.png',treatment:'private-choice-opinion.png',ward:'private-choice-ward.png'};
 const PRIVATE_CHOICE_LABELS={doctor:'可以選擇口碑好的醫生',time:'可以選擇睇醫生的時間及檢查日期',treatment:'可以聆聽不同醫生的意見',ward:'可以在舒適環境下得到治療'};
 const PRIVATE_LEGACY_LABELS={doctor:'希望選擇合適醫生',time:'希望盡快檢查及治療',treatment:'希望自主選擇治療方案',ward:'希望有較理想住院環境'};
-const JOURNEY_DEFAULT_IMAGES={M02:{consult:'public-consult-owner.jpeg',treatment:'public-investigation-owner.jpeg',doctor:'public-counter.webp',ward:'public-ward-owner.jpeg'},P02:{doctor:'choice-doctor.webp',time:'choice-time.webp',treatment:'choice-treatment.webp',ward:'private-ward.webp'},P05:{bank:'asset-bank.webp',plans:'asset-plan.webp',retirement:'retirement.webp'},M04:{doctor:'choice-doctor.webp',time:'choice-time.webp',treatment:'choice-treatment.webp',ward:'private-ward.webp'},M03:{heart:'heart-care.webp',brain:'brain-care.webp',joint:'joint-care.webp',cancer:'cancer-care.webp'},P03:{endoscopy:'private-endoscopy.webp',pci:'private-cardiac.webp',cancer:'private-cancer.webp'}};
+const JOURNEY_DEFAULT_IMAGES={M02:{consult:'public-consult-owner.jpeg',treatment:'public-investigation-owner.jpeg',doctor:'public-doctor-choice.webp',ward:'public-ward-owner.jpeg'},P02:{doctor:'choice-doctor.webp',time:'choice-time.webp',treatment:'choice-treatment.webp',ward:'private-ward.webp'},P05:{bank:'asset-bank.webp',plans:'asset-plan.webp',retirement:'retirement.webp'},M04:{doctor:'public-autonomy-doctor.webp',time:'public-autonomy-time.webp',treatment:'public-autonomy-treatment.webp',ward:'public-autonomy-ward.webp'},M03:{heart:'heart-care.webp',brain:'brain-care.webp',joint:'joint-care.webp',cancer:'cancer-care.webp'},P03:{endoscopy:'private-endoscopy.webp',pci:'private-cardiac.webp',cancer:'private-cancer.webp'}};
 function journeyDefaultImage(id,key){if(id==='P02'&&PRIVATE_CHOICE_IMAGES[key])return './assets/journey/'+PRIVATE_CHOICE_IMAGES[key];const file=JOURNEY_DEFAULT_IMAGES[id]?.[key];return file?'./assets/journey/'+file:''}
 function journeyImage(url,fallback){let src=fallback;try{const parsed=new URL(String(url||''));if(parsed.protocol==='https:')src=parsed.href}catch(_){}return '<img src="'+esc(src)+'" data-image-fallback="'+esc(fallback)+'" alt="" loading="lazy">'}
 // Retain distinct Official image overrides, but replace legacy repeated images
 // with the bundled illustrations for these specific concepts.
 function journeyChoiceImage(id,key,url){
  if(id==='P02'&&PRIVATE_CHOICE_IMAGES[key])return journeyImage('',journeyDefaultImage(id,key));
- if(id==='M02'&&['consult','treatment','ward'].includes(key))return journeyImage('',journeyDefaultImage(id,key));
- const builtInChoices={M04:['doctor','time','treatment'],P02:['doctor','time','treatment'],P05:['bank','plans']};
+ if(id==='M02'&&['consult','treatment','doctor','ward'].includes(key))return journeyImage('',journeyDefaultImage(id,key));
+ const builtInChoices={M04:['doctor','time','treatment','ward'],P02:['doctor','time','treatment'],P05:['bank','plans']};
  if((builtInChoices[id]||[]).includes(key))return journeyImage('',journeyDefaultImage(id,key));
  const fallback=journeyDefaultImage(id,key),rows=state.official?.journeyContent||[];
  const imageUrl=String(url||'').trim();

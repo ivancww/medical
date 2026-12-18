@@ -63,6 +63,8 @@ try:
             assert '公立醫療主要由醫療系統' in page.locator('#pageCard h2').inner_text()
             page.wait_for_function("document.querySelectorAll('.medical-scene-cards img').length === 4 && Array.from(document.querySelectorAll('.medical-scene-cards img')).every(img => img.naturalWidth > 0)")
             assert page.locator('.photo-credit').count() == 0
+            assert page.locator('[data-medical-choice=doctor] img').get_attribute('src') == './assets/journey/public-doctor-choice.webp'
+            assert page.locator('[data-medical-choice=doctor] img').evaluate('img => img.naturalWidth === 1600 && img.naturalHeight === 1200')
             for key, filename in [('ward','public-ward-owner.jpeg'),('treatment','public-investigation-owner.jpeg'),('consult','public-consult-owner.jpeg')]:
                 assert filename in page.locator(f'[data-medical-choice={key}] img').get_attribute('src')
             assert page.locator('.medical-journey-navigation .card-back-action #backBtn').count() == 1
@@ -89,6 +91,11 @@ try:
 
             page.locator('#nextBtn').click()
             page.wait_for_function("Array.from(document.querySelectorAll('.medical-scene-cards img')).length === 4 && Array.from(document.querySelectorAll('.medical-scene-cards img')).every(img => img.naturalWidth > 0)")
+            for key in ['doctor', 'time', 'treatment', 'ward']:
+                image = page.locator(f'[data-medical-choice={key}] img')
+                assert image.get_attribute('src') == f'./assets/journey/public-autonomy-{key}.webp'
+                image.scroll_into_view_if_needed()
+                page.wait_for_function('(img) => img.complete && img.naturalWidth === 1600 && img.naturalHeight === 1200', arg=image.element_handle())
             page.locator('#autonomyYes').click()
             assert page.locator('#backBtn').is_hidden()
             assert page.locator('#medicalReleaseFooter').is_hidden()

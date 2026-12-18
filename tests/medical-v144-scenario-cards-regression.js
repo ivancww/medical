@@ -24,3 +24,10 @@ console.log('Medical scenario cards and navigation regression passed');
 assert.match(app, /function syncMedicalJourneyChrome\(inHub=false\)/);
 assert.match(app, /textContent='繼續'/);
 assert.match(html, /id="medicalReleaseFooter"/);
+
+// Public scenario images are bundled and available offline.
+for (const name of ["public-doctor-choice.webp","public-autonomy-doctor.webp","public-autonomy-treatment.webp","public-autonomy-time.webp","public-autonomy-ward.webp"]) {
+  assert.ok(app.includes(name), name+' is mapped in the journey');
+  assert.ok(read('sw.js').includes(name), name+' is precached');
+  assert.ok(fs.existsSync('assets/journey/'+name), name+' is bundled');
+}
