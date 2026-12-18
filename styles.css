@@ -222,3 +222,53 @@
 .medical-release-list section { border-top: 1px solid #e2e8f0; padding: 8px 0; }
 .medical-release-list h3, .medical-release-list p { margin: 4px 0; }
 .medical-release-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Customer journey surfaces use individual cards on the page canvas. */
+.medical-home-stage, .medical-journey-stage {
+  min-width: 0; background: transparent; border: 0; border-radius: 0;
+  box-shadow: none; padding: 0; min-height: 0;
+}
+.medical-home-stage h2, .medical-journey-stage h2 {
+  font-size: clamp(23px, 3vw, 34px); line-height: 1.35;
+}
+.medical-home-stage .journey-card { min-height: 90px; }
+.workspace:has(.medical-journey-stage), .workspace:has(.medical-home-stage) {
+  width: calc(100% - clamp(24px, 4vw, 64px)); max-width: 1500px;
+}
+#pageCard[data-medical-scene] .medical-scene-cards,
+#pageCard[data-medical-scene] .medical-cost-cards,
+#pageCard[data-medical-scene] .options:has([data-private-choice]),
+#pageCard[data-medical-scene] .options:has([data-private-cost]),
+#pageCard[data-medical-scene] .options:has([data-medical-branch]) {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 1.5vw, 16px); align-items: start;
+}
+#pageCard[data-medical-scene] .option-card,
+#pageCard[data-medical-scene] .cost-card {
+  min-width: 0; border: 2px solid #d5deee; border-radius: 16px;
+  padding: clamp(7px, 1vw, 14px); background: #fff;
+}
+#pageCard[data-medical-scene] .option-card { text-align: center; }
+#pageCard[data-medical-scene] .option-card.selected {
+  background: #e8edff; border-color: #4356ad; color: #25365c;
+  box-shadow: 0 0 0 2px #4356ad33;
+}
+#pageCard[data-medical-scene] .option-card.selected strong::after { content: ' ✓'; }
+#pageCard[data-medical-scene] .option-card img,
+#pageCard[data-medical-scene] .cost-card img {
+  display: block; float: none; width: 100%; height: auto;
+  max-height: min(38dvh, 420px); aspect-ratio: 1 / 1;
+  object-fit: contain; background: #f1f5f9; border-radius: 10px;
+  margin: 0 0 8px;
+}
+#pageCard[data-medical-scene] .medical-scene-placeholder {
+  width: 100%; height: auto; aspect-ratio: 1 / 1;
+  max-height: min(38dvh, 420px);
+}
+.medical-journey-navigation { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.medical-journey-navigation .card-back-action { margin: 0 auto 0 0; }
+.medical-app-footer { width: calc(100% - 32px); max-width: 1500px; margin: 0 auto; padding: 0 0 20px; }
+@media (max-width: 420px) {
+  #pageCard[data-medical-scene] .option-card strong { font-size: 14px; }
+  .medical-journey-navigation .ava-button { padding-inline: 10px; }
+}
