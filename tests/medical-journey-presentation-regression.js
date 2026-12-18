@@ -31,8 +31,8 @@ context.state.official.journeyContent = [
 ];
 assert.match(context.journeyChoiceImage('P02', 'doctor', 'https://example.com/old.webp'), /private-choice-doctor.png/);
 assert.match(context.journeyChoiceImage('P02', 'time', 'https://example.com/old.webp'), /private-choice-time.png/);
-const idForImage=(page,key)=>page==='P05'?(key==='plans'?'asset-plan':'asset-bank'):key;
-for (const [page, key] of [['P02','doctor'], ['P02','time'], ['P02','treatment'], ['M04','doctor'], ['M04','time'], ['M04','treatment'], ['P05','bank'], ['P05','plans']]) {
+const idForImage=(page,key)=>page==='P05'?'private-concern-'+key:key;
+for (const [page, key] of [['P02','doctor'], ['P02','time'], ['P02','treatment'], ['M04','doctor'], ['M04','time'], ['M04','treatment'], ['P05','planning'], ['P05','lifestyle'], ['P05','family'], ['P05','reserves']]) {
   const image = context.journeyChoiceImage(page, key, 'https://example.com/unique.webp');
   assert.match(image, new RegExp(page === 'P02' ? 'private-choice-' + (key === 'treatment' ? 'opinion' : key) + '\\.png' : (idForImage(page,key)) + '\\.webp'));
   assert.doesNotMatch(image, /private-choice-ward.png/);
@@ -64,7 +64,7 @@ const flexi = context.claimCard({ id: 'FLEXI', name: '靈活', rule: {
 } }, 100000, undefined, 5000, true);
 assert.doesNotMatch(flexi, /class="deductible"|自付額（自己支付）/);
 const sw = fs.readFileSync('sw.js', 'utf8');
-for (const asset of ['choice-doctor', 'choice-time', 'choice-treatment', 'asset-bank', 'asset-plan']) {
+for (const asset of ['choice-doctor', 'choice-time', 'choice-treatment', 'private-concern-planning', 'private-concern-lifestyle', 'private-concern-family', 'private-concern-reserves']) {
   assert.ok(fs.existsSync('assets/journey/' + asset + '.webp'));
   assert.ok(sw.includes('./assets/journey/' + asset + '.webp'));
 }
