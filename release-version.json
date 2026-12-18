@@ -1,10 +1,21 @@
 {
   "appId": "medical",
-  "appVersion": "v1.4.4",
+  "appVersion": "v1.4.5",
   "releaseType": "patch",
-  "scope": "Responsive scenario cards and journey navigation",
+  "scope": "Journey and plan navigation cleanup",
   "published": true,
   "releases": [
+    {
+      "id": "medical-v1.4.5",
+      "version": "v1.4.5",
+      "date": "2026-12-18",
+      "title": "醫療旅程及方案導覽精簡",
+      "published": true,
+      "changes": [
+        "了解醫療保險旅程移除直接查看方案及更新紀錄，下一步改為繼續。",
+        "方案頁移除底部返回及更新紀錄，保留旅程返回功能。"
+      ]
+    },
     {
       "id": "medical-v1.4.4",
       "version": "v1.4.4",
