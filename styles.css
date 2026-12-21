@@ -283,7 +283,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
   gap: clamp(8px, 1.4dvh, 14px);
-  width: min(100%, max(280px, calc(133.333dvh - 440px)));
+  width: min(100%, max(280px, calc(133.333dvh - 520px)));
   max-width: 900px;
   margin: clamp(8px, 1.4dvh, 14px) auto 0;
 }
@@ -328,5 +328,12 @@
   #pageCard[data-medical-scene="M04"] .medical-scene-cards {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     width: min(100%, 1000px);
+  }
+}
+
+@media (orientation: landscape) and (min-width: 700px) and (max-height: 900px) {
+  #pageCard[data-medical-scene="P03"] .options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: min(100%, 850px);
   }
 }
