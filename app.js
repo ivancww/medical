@@ -1,6 +1,6 @@
 const OFFICIAL_API='https://script.google.com/macros/s/AKfycbzOOtrQy-LfaMlTuLhJJD0ibfSuns4mkF4rWhn6BBTekb09O_UG9-aYH-JGMDZ1lekejw/exec';
 const CACHE_KEY='ava.medical.official.v1',OVERRIDE_KEY='ava.medical.user.overrides.v1';
-const APP_VERSION=window.AVA_MEDICAL_VERSION||'v1.4.7',APP_BUILD=window.AVA_MEDICAL_BUILD||'local';
+const APP_VERSION=window.AVA_MEDICAL_VERSION||'v1.4.8',APP_BUILD=window.AVA_MEDICAL_BUILD||'local';
 const AVA_PLATFORM_URL='https://ivancww.github.io/avaplatform/';
 const DIRECT_ADVANCE_PAGES=['R01','R02','N01','N02','N05','N07'];
 const READY_PAGE_ORDER=['R01','R02','R03','R05','R07','R08','FINAL_SUMMARY'];
@@ -465,3 +465,4 @@ $('#backBtn').onclick=goBack;
 
 
 if(window.MedicalRelease)MedicalRelease.start({version:APP_VERSION,hasDraft:()=>Object.keys(state.draftText).length>0,saveDraft:()=>saveOverrides(),cancelDraft:()=>{state.draftText={};setMode('use');renderPage()}});
+
