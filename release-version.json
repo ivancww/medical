@@ -1,10 +1,21 @@
 {
   "appId": "medical",
-  "appVersion": "v1.4.7",
+  "appVersion": "v1.4.8",
   "releaseType": "patch",
-  "scope": "Private medical concern scenario cards",
+  "scope": "Illustrated medical journey viewport fit",
   "published": true,
   "releases": [
+    {
+      "id": "medical-v1.4.8",
+      "version": "v1.4.8",
+      "date": "2026-12-21",
+      "title": "醫療情境圖片一頁顯示",
+      "published": true,
+      "changes": [
+        "公立 02–04 及私人 02、03、05 頁按畫面高度調整圖片及卡片大小。",
+        "保留圖片完整比例，方便在同一頁查看情境及導覽按鈕。"
+      ]
+    },
     {
       "id": "medical-v1.4.7",
       "version": "v1.4.7",
