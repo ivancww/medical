@@ -315,3 +315,11 @@
     width: min(100%, calc(177.777dvh - 260px));
   }
 }
+
+/* Four cost examples share one row on landscape tablets, leaving room for prices. */
+@media (orientation: landscape) and (min-width: 700px) and (max-height: 900px) {
+  #pageCard[data-medical-scene="M03"] .medical-cost-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: min(100%, 1000px);
+  }
+}
