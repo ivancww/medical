@@ -305,6 +305,7 @@
   font-size: clamp(20px, 3.2dvh, 32px);
 }
 .workspace:has(#pageCard:is([data-medical-scene="M02"],[data-medical-scene="M03"],[data-medical-scene="M04"],[data-medical-scene="P02"],[data-medical-scene="P03"],[data-medical-scene="P05"])) {
+  min-height: 0;
   padding-top: clamp(8px, 1.5dvh, 18px);
   padding-bottom: max(10px, env(safe-area-inset-bottom));
 }
