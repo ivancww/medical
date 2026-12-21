@@ -323,3 +323,10 @@
     width: min(100%, 1000px);
   }
 }
+
+@media (orientation: landscape) and (min-width: 700px) and (max-height: 900px) {
+  #pageCard[data-medical-scene="M04"] .medical-scene-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: min(100%, 1000px);
+  }
+}
