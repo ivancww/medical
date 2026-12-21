@@ -283,7 +283,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
   gap: clamp(8px, 1.4dvh, 14px);
-  width: min(100%, max(280px, calc(133.333dvh - 340px)));
+  width: min(100%, max(280px, calc(133.333dvh - 440px)));
   max-width: 900px;
   margin: clamp(8px, 1.4dvh, 14px) auto 0;
 }
